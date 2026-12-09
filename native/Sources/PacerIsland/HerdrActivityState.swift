@@ -24,6 +24,7 @@ struct HerdrActivityState {
     }
 
     mutating func update(_ agents: [HerdrAgent], connected: Bool, at now: Date) {
+        let previouslyConnected = self.connected
         self.connected = connected
         guard connected else {
             for id in Array(entries.keys) { entries[id]?.activity.markSourceUnavailable() }
@@ -49,7 +50,8 @@ struct HerdrActivityState {
             case .done:
                 // 首次看到历史终端不创建完成卡，只有已观察到的活动轮次才能结束。
                 if wasActive {
-                    entry.activity.applyObservedTurn(.finished, id: turnID, started: entry.started, at: now, live: false)
+                    // 连续监测到的完成需要提示；断连后补读的结束状态保持静默。
+                    entry.activity.applyObservedTurn(.finished, id: turnID, started: entry.started, at: now, live: previouslyConnected)
                 }
             case .idle, .unknown:
                 entry.activity.markSourceUnavailable()

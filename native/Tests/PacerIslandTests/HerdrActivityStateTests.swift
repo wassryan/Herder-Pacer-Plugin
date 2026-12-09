@@ -64,7 +64,7 @@ final class HerdrActivityStateTests: XCTestCase {
         let original = try XCTUnwrap(state.activities.first)
         state.update([agent(.done)], connected: true, at: now.addingTimeInterval(1))
         XCTAssertEqual(state.activities.first?.phase, .completed)
-        XCTAssertEqual(state.activities.first?.isHistoricalCompletion, true)
+        XCTAssertEqual(state.activities.first?.isHistoricalCompletion, false)
         state.update([agent(.working)], connected: true, at: now.addingTimeInterval(2))
         let resumed = try XCTUnwrap(state.activities.first)
         XCTAssertEqual(original.id, resumed.id)
@@ -80,6 +80,66 @@ final class HerdrActivityStateTests: XCTestCase {
 
 @MainActor
 final class HerdrActivityIntegrationTests: XCTestCase {
+    func testObservedRemoteCompletionPopsOnceWhileCollapsed() async throws {
+        let (model, _) = try fixture()
+        model.islandAlertPopups = true
+        model.close()
+        var announcements = 0
+        model.onAlertAnnouncement = { _ in announcements += 1 }
+        model.receiveHerdrUpdate([agent(.working)], connected: true)
+        XCTAssertNil(model.alert)
+        model.receiveHerdrUpdate([agent(.done)], connected: true)
+        XCTAssertEqual(model.alert?.latest.kind, .completed)
+        let ended = try XCTUnwrap(model.pendingCompletions.first)
+        XCTAssertTrue(model.isUnreadCompletion(ended))
+        XCTAssertEqual(model.alert?.latest.activity.id, ended.id)
+        model.receiveHerdrUpdate([agent(.done)], connected: true)
+        XCTAssertEqual(announcements, 1)
+        model.dismissAlert()
+        model.receiveHerdrUpdate([agent(.done)], connected: true)
+        XCTAssertNil(model.alert)
+        model.receiveHerdrUpdate([agent(.working)], connected: true)
+        model.receiveHerdrUpdate([agent(.done)], connected: true)
+        XCTAssertEqual(announcements, 2)
+        XCTAssertEqual(model.alert?.latest.kind, .completed)
+        await model.shutdown()
+    }
+
+    func testStartupAndReconnectDoNotReplayCompletedTaskAlerts() async throws {
+        let (model, _) = try fixture()
+        model.islandAlertPopups = true
+        model.close()
+        model.receiveHerdrUpdate([agent(.done)], connected: true)
+        XCTAssertNil(model.alert)
+        XCTAssertTrue(model.activities.isEmpty)
+        model.receiveHerdrUpdate([agent(.working)], connected: true)
+        model.receiveHerdrUpdate([], connected: false)
+        model.receiveHerdrUpdate([agent(.done)], connected: true)
+        XCTAssertNil(model.alert)
+        XCTAssertTrue(model.pendingCompletions.isEmpty)
+        XCTAssertEqual(model.activities.first?.isHistoricalCompletion, true)
+        model.receiveHerdrUpdate([agent(.working)], connected: true)
+        model.receiveHerdrUpdate([agent(.done)], connected: true)
+        XCTAssertEqual(model.alert?.latest.kind, .completed)
+        await model.shutdown()
+    }
+
+    func testRemoteCompletionRespectsPopupAndExpandedPanelSettings() async throws {
+        let (model, _) = try fixture()
+        model.islandAlertPopups = false
+        model.close()
+        model.receiveHerdrUpdate([agent(.working)], connected: true)
+        model.receiveHerdrUpdate([agent(.done)], connected: true)
+        XCTAssertNil(model.alert)
+        XCTAssertEqual(model.pendingCompletions.count, 1)
+        model.islandAlertPopups = true
+        model.setExpanded(true)
+        model.receiveHerdrUpdate([agent(.working)], connected: true)
+        model.receiveHerdrUpdate([agent(.done)], connected: true)
+        XCTAssertNil(model.alert)
+        await model.shutdown()
+    }
+
     func testCompletedRemoteTaskOpensAndClearsOnlyAfterSuccess() async throws {
         let (model, _) = try fixture()
         model.receiveHerdrUpdate([agent(.working)], connected: true)
