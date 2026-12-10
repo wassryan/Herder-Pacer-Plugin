@@ -77,6 +77,11 @@ private final class CodexHookManagedHome: @unchecked Sendable {
 
 @MainActor
 final class IslandModel: ObservableObject {
+    let herdrMonitor: HerdrMonitor
+    private var herdrActivityState = HerdrActivityState()
+    @Published private(set) var openingHerdrAgentIDs: Set<String> = []
+    @Published private(set) var herdrNavigationError: String?
+    var herdrAgentOpener: (HerdrAgent) async -> ActivityOpenOutcome = { await HerdrConversationOpener.openAgent($0) }
     @Published private var codexQuota: QuotaSnapshot? {
         didSet {
             if oldValue?.windows.count != codexQuota?.windows.count { onLayoutChange?() }
@@ -785,6 +790,15 @@ final class IslandModel: ObservableObject {
 
     /// Opens Codex's settings with the floating guide beside it on `screen`, the one Settings is on.
     func openCodexHooksGuide(screen: NSScreen?) {
+        let selected = CodexExecutableResolver.discover(customPath: defaults.string(forKey: "codexExecutable") ?? "").selected?.url.path
+        if let selected, !selected.contains(".app/Contents/") {
+            let alert = NSAlert()
+            alert.messageText = "Codex CLI"
+            alert.informativeText = L10n.text("codex.hooks.cli_guide", selected)
+            alert.addButton(withTitle: L10n.text("common.close"))
+            alert.runModal()
+            return
+        }
         codexHooksGuideFloat.show(on: screen)
         NSWorkspace.shared.open(CodexHookTrustWatch.settingsURL, configuration: NSWorkspace.OpenConfiguration()) { [weak float = codexHooksGuideFloat] _, error in
             guard error != nil else { return }
@@ -1683,6 +1697,7 @@ final class IslandModel: ObservableObject {
             remoteSourceIDs: Set(claudeRemoteTargets.map(\.id)))
     }
     func canOpen(_ activity: SessionActivity) -> Bool {
+        if activity.id.hasPrefix("herdr:") { return herdrTerminal(for: activity) != nil }
         guard !activity.isIgnoredCodexSession else { return false }
         if let definition = localHarnesses.definition(for: activity.provider) {
             if definition.conversationScheme == nil { return desktopApplications[activity.provider] != nil }
@@ -1702,6 +1717,35 @@ final class IslandModel: ObservableObject {
         }
         return (demo || activity.threadURL != nil) && (demo || activity.sourceHostID != nil ||
             home.path == URL(fileURLWithPath: NSHomeDirectory() + "/.codex").standardizedFileURL.path)
+    }
+    func herdrTerminal(for activity: SessionActivity) -> String? {
+        guard isModuleEnabled(.codex), monitorsSSH else { return nil }
+        return herdrActivityState.terminal(for: activity)
+    }
+    func openHerdrAgent(_ agent: HerdrAgent) {
+        guard !stopped, !sleeping, !interactionSuspended, herdrMonitor.canOpen(agent),
+              !openingHerdrAgentIDs.contains(agent.id) else { return }
+        herdrNavigationError = nil
+        if let activity = activities.first(where: { herdrTerminal(for: $0) == agent.terminal }) {
+            // 已跟踪的任务沿用原来的跳转及完成卡已读处理。
+            open(activity)
+            return
+        }
+        let revision = herdrMonitor.connectionRevision
+        let open = herdrAgentOpener
+        openingHerdrAgentIDs.insert(agent.id)
+        close()
+        launchOwnedWork(.init(.navigation, identifier: "herdr-agent:" + agent.id)) { [weak self] _ in
+            guard let self else { return }
+            defer { self.openingHerdrAgentIDs.remove(agent.id) }
+            let outcome = await open(agent)
+            guard !Task.isCancelled, !self.stopped, !self.sleeping,
+                  self.herdrMonitor.connectionRevision == revision, self.herdrMonitor.canOpen(agent) else { return }
+            if case .failed(let error) = outcome {
+                self.herdrNavigationError = error
+                self.setExpanded(true)
+            }
+        }
     }
     private var measuredContentHeight: CGFloat?
     private(set) var measuredContentWidth: CGFloat = 0
@@ -2258,7 +2302,8 @@ final class IslandModel: ObservableObject {
          claudeRemoteSetup: ClaudeRemoteSetup = ClaudeRemoteSetup(),
          deepseekMonitor: DeepSeekActivityMonitor = DeepSeekActivityMonitor(),
          durableMonitor: MacDurableMonitor = MacDurableMonitor(),
-         codexHooks: CodexHookHostDependencies? = nil) {
+         codexHooks: CodexHookHostDependencies? = nil, herdrMonitor: HerdrMonitor? = nil) {
+        self.herdrMonitor = herdrMonitor ?? HerdrMonitor()
         self.defaults = defaults
         self.codexHookDependencies = codexHooks
         self.antigravityAppSettings = antigravityAppSettings
@@ -2313,6 +2358,9 @@ final class IslandModel: ObservableObject {
         expanded = (demo && demoArguments?.contains("--demo-collapsed") != true && DemoAlert(arguments: demoArguments) == nil) || initiallyExpanded
         pinned = expanded
         if demo { makeDemo() }
+        self.herdrMonitor.onUpdate = { [weak self] agents, connected in
+            self?.receiveHerdrUpdate(agents, connected: connected)
+        }
         updateCollapsedVisibility()
     }
 
@@ -2322,6 +2370,7 @@ final class IslandModel: ObservableObject {
         if demo, let sample = DemoAlert(arguments: demoArguments) {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.popDemoAlert(sample) }
         }
+        if !demo { herdrMonitor.start() }
         syncCodexProgressSwitch()
         syncCodexHooks(.startup)
         syncDeepSeekProgressSwitch()
@@ -2371,6 +2420,7 @@ final class IslandModel: ObservableObject {
         let plan = lifecycle.prepareForSleep()
         guard plan.actions.contains(.suspendSources) else { return }
         sleepGeneration += 1
+        herdrMonitor.stop()
         // Credits stay through sleep; a failed read after waking dims them, and notices stay as they were.
         dismissAlert()
         clock?.invalidate(); clock = nil
@@ -2410,6 +2460,7 @@ final class IslandModel: ObservableObject {
         redrawClock(); performLifecycle(plan)
         scheduleClock()
         syncCodexHooks(.wake)
+        if !demo { herdrMonitor.start() }
     }
     /// Elapsed times, countdowns and rate expiry change with time alone.
     func redrawClock(_ date: Date = Date()) { now = date; objectWillChange.send() }
@@ -3177,8 +3228,16 @@ final class IslandModel: ObservableObject {
               let target = codexDelegationLedger.stopTarget(for: link, monitored: claudeRemoteTargets) else { return false }
         return (try? await claudeRemoteSetup.stopDelegation(target: target, reference: link.reference)) == true
     }
+    func receiveHerdrUpdate(_ agents: [HerdrAgent], connected: Bool) {
+        now = Date()
+        herdrActivityState.update(agents, connected: connected, at: now)
+        combineActivities()
+    }
+
     private func combineActivities() {
         let oldHeight = panelContentHeight
+        let herdr = isModuleEnabled(.codex) && monitorsSSH ? herdrActivityState.activities : []
+        activityState.remoteActivities = sshActivities + durableActivities + herdr
         activityState.codexDelegations = codexDelegationLinks(at: now)
         let update = activityState.reconcile(at: now, retention: completedRetention, visibility: activityVisibility)
         applyActivityUpdate(update)
@@ -3454,6 +3513,7 @@ final class IslandModel: ObservableObject {
     }
 
     func shutdown() async {
+        herdrMonitor.stop()
         // A saved opt-out also takes effect if the settings view has not yet
         // applied its pending changes.
         if codexProgressQueue.target?.enabled == true, !showsCodexProgressRing { syncCodexProgressSwitch() }
