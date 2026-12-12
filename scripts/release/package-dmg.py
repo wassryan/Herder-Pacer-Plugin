@@ -22,7 +22,7 @@ def main():
     with (app / "Contents/Info.plist").open("rb") as source:
         info = plistlib.load(source)
     if info.get("CFBundleIdentifier") != "com.codexpacer.app":
-        parser.error("Expected the release Codex Pacer app bundle.")
+        parser.error("Expected the release HerderIsland app bundle.")
     subprocess.run(["codesign", "--verify", "--strict", str(app)], check=True)
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="pacer-dmg-", dir="/private/tmp") as scratch:
@@ -31,10 +31,10 @@ def main():
             "swift", "-module-cache-path", f"{scratch}/module-cache",
             str(pathlib.Path(__file__).with_name("dmg-background.swift")), scratch,
         ], check=True, env={**os.environ, "CLANG_MODULE_CACHE_PATH": f"{scratch}/module-cache"})
-        dmgbuild.build_dmg(str(output), f"Codex Pacer {info['CFBundleShortVersionString']}", settings={
+        dmgbuild.build_dmg(str(output), f"HerderIsland {info['CFBundleShortVersionString']}", settings={
             "format": "UDZO",
             "filesystem": "HFS+",
-            "files": [(str(app), "Codex Pacer.app")],
+            "files": [(str(app), "HerderIsland.app")],
             "symlinks": {"Applications": "/Applications"},
             "background": f"{scratch}/background.png",
             # Leave room for Finder bars enabled by the user's preferences.
@@ -51,7 +51,7 @@ def main():
             "grid_spacing": 80,
             "icon_size": 100,
             "text_size": 14,
-            "icon_locations": {"Codex Pacer.app": (160, 195), "Applications": (480, 195)},
+            "icon_locations": {"HerderIsland.app": (160, 195), "Applications": (480, 195)},
         })
     subprocess.run(["hdiutil", "verify", str(output)], check=True)
 

@@ -2,7 +2,7 @@
 set -euo pipefail
 task_root="$(cd "$(dirname "$0")/../.." && pwd)"
 task_build="$(mktemp -d /private/tmp/codex-pacer-build.XXXXXX)"
-task_app="${1:-$task_build/Codex Pacer.app}"
+task_app="${1:-$task_build/HerderIsland.app}"
 task_identity="${2:--}"
 mkdir -p "$task_build/native" "$task_app/Contents/MacOS" "$task_app/Contents/Resources" "$task_app/Contents/Frameworks"
 source "$task_root/scripts/native/swiftpm-environment.sh"

@@ -2,8 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>CFBundleIdentifier</key><string>com.codexpacer.app</string>
-<key>CFBundleName</key><string>Codex Pacer</string>
-<key>CFBundleDisplayName</key><string>Codex Pacer</string>
+<key>CFBundleName</key><string>HerderIsland</string>
+<key>CFBundleDisplayName</key><string>HerderIsland</string>
 <key>CFBundleExecutable</key><string>CodexPacerIsland</string>
 <key>CFBundleIconFile</key><string>Pacer.icns</string>
 <key>CFBundleDevelopmentRegion</key><string>en</string>

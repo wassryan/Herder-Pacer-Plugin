@@ -445,7 +445,15 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         if activity.id.hasPrefix("herdr:") {
             guard let terminal = model.herdrTerminal(for: activity) else { return .failed(L10n.text("activity.open_failed")) }
             model.close()
-            return await HerdrConversationOpener.open(terminal: terminal)
+            return await HerdrConversationOpener.open(terminal: terminal, provider: activity.provider)
+        }
+        if activity.provider == .codex, activity.sourceHostID == nil, !activity.launchedByEmbeddingApp {
+            do {
+                if let result = try await CodexConversationOpener.openInHerdr(activity, home: model.home) {
+                    model.close()
+                    return result
+                }
+            } catch { return .failed(L10n.text("activity.open_failed")) }
         }
         if activity.provider.opensApplicationForTasks {
             guard await MacLocalHarnessApplication.openApplication(provider: activity.provider) else { return .failed(L10n.text("activity.open_failed")) }

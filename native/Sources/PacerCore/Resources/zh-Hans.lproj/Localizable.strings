@@ -147,7 +147,7 @@
 "activity.unknown" = "状态未确认";
 "activity.waiting" = "等待回复";
 "activity.waiting_long" = "等待你的回复";
-"app.launch_failed" = "无法启动 Codex Pacer";
+"app.launch_failed" = "无法启动 HerderIsland";
 "build.development" = "开发版";
 "chart.accessibility" = "当前窗口剩余额度折线。%ld 个显示采样点；虚线为均匀配速参考。";
 "chart.actual_quota" = "实际额度";
@@ -217,7 +217,7 @@
 "common.more" = "更多";
 "common.pin" = "固定展开";
 "activity.mark_all_read" = "全部标为已读";
-"common.quit" = "退出 Codex Pacer";
+"common.quit" = "退出 HerderIsland";
 "common.refresh" = "刷新";
 "common.restore_defaults" = "恢复默认";
 "common.retry" = "重新检测并重试";
@@ -250,12 +250,12 @@
 "diagnostic.truncated" = "%@\n（错误信息过长，后续内容已省略）";
 "language.label" = "界面语言";
 "language.missing_helper" = "重启组件缺失。";
-"language.restart_failed" = "无法自动重启 Codex Pacer，请退出后重新打开。\n%1$@";
-"language.restart_hint" = "重启 Codex Pacer 后切换为所选语言。";
+"language.restart_failed" = "无法自动重启 HerderIsland，请退出后重新打开。\n%1$@";
+"language.restart_hint" = "重启 HerderIsland 后切换为所选语言。";
 "language.restart_now" = "立即重启";
 "language.system" = "跟随 macOS";
 "language.update_busy" = "正在检查或安装更新，请结束后再切换语言。";
-"menu.settings_title" = "Codex Pacer 设置";
+"menu.settings_title" = "HerderIsland 设置";
 "notice.body" = "%1$@：%2$@";
 "notice.low_quota" = "额度偏低";
 "notice.quota_remaining" = "%1$@剩余 %2$ld%%";
@@ -556,7 +556,7 @@
 "settings.module_off" = "已关闭";
 "settings.pane.help" = "帮助";
 "settings.pane.support" = "支持 Pacer";
-"support.thanks.title" = "感谢使用 Codex Pacer";
+"support.thanks.title" = "感谢使用 HerderIsland";
 "support.thanks.detail" = "Pacer 免费且开源。如果它帮到了你，下面几件小事就是最好的支持。";
 "support.star.title" = "给 Pacer 点个 Star";
 "support.star.detail" = "Star 用户提的新功能和 Bug，我们都会优先考虑。";
@@ -568,8 +568,8 @@
 "support.share.action" = "分享…";
 "support.share.copy" = "复制链接";
 "support.share.copied" = "已复制";
-"support.share.subject" = "Codex Pacer";
-"support.share.message" = "Codex Pacer：Mac 上的灵动岛，帮你盯着 Codex、Claude Code 和 DeepSeek Harness。";
+"support.share.subject" = "HerderIsland";
+"support.share.message" = "HerderIsland：Mac 上的灵动岛，帮你盯着 Codex、Claude Code 和 DeepSeek Harness。";
 "support.coffee.title" = "请我们喝杯咖啡";
 "support.coffee.detail" = "完全自愿，不影响任何功能。";
 "support.code.wechat" = "微信赞赏";
@@ -659,7 +659,7 @@
 "connections.host.codex_signed_out" = "在这台主机上登录 Codex，Claude 才能在这里调用它。";
 "connections.host.plugin_conflict" = "请解决这台主机上 Claude 的 Pacer 插件冲突。";
 "connections.host.codex_check" = "请确认 Codex 能在这台主机上运行，然后重试。";
-"welcome.window_title" = "欢迎使用 Codex Pacer";
+"welcome.window_title" = "欢迎使用 HerderIsland";
 "welcome.layout.title" = "自定义折叠栏";
 "welcome.go" = "前往";
 "welcome.done" = "开始使用";
@@ -710,12 +710,12 @@
 "welcome.placement.island_detail" = "在屏幕顶部中央，和刘海连在一起。";
 "welcome.placement.free_detail" = "拖到任意位置，靠近屏幕边会吸附成一条。";
 "settings.open_at_login" = "登录时打开";
-"settings.open_at_login_detail" = "登录 Mac 时自动启动 Codex Pacer";
-"settings.login_item_approval" = "macOS 尚未允许 Codex Pacer 登录时打开，可在“系统设置 > 通用 > 登录项”中允许。";
+"settings.open_at_login_detail" = "登录 Mac 时自动启动 HerderIsland";
+"settings.login_item_approval" = "macOS 尚未允许 HerderIsland 登录时打开，可在“系统设置 > 通用 > 登录项”中允许。";
 "settings.login_item_open" = "登录项…";
 "settings.login_item_failed" = "无法更改登录时打开：%@";
 "whats_new.window_title" = "更新内容";
-"whats_new.title" = "Codex Pacer 更新内容";
+"whats_new.title" = "HerderIsland 更新内容";
 "whats_new.version" = "版本 %@";
 "whats_new.release_notes" = "发布说明";
 "whats_new.earlier" = "更早版本";
@@ -1164,7 +1164,7 @@
 "update.failure.retry_check" = "重新检查";
 "update.failure.retry_download" = "重试下载";
 "update.failure.install_windows" = "下载后运行安装包即可覆盖安装，设置和数据都会保留。";
-"update.failure.install_mac" = "下载后打开 dmg，把 Codex Pacer 拖进“应用程序”替换旧版，设置和数据都会保留。";
+"update.failure.install_mac" = "下载后打开 dmg，把 HerderIsland 拖进“应用程序”替换旧版，设置和数据都会保留。";
 "update.failure.banner_check" = "检查更新失败";
 "update.failure.banner_check_detail" = "网络可能打不开 GitHub，可以换一种方式获取新版本。";
 "update.failure.banner_download_detail" = "从 GitHub 下载没有成功，可以换一种方式下载。";
@@ -1179,7 +1179,7 @@
 "update.route.qq_detail" = "在群文件获取安装包，遇到问题也可以在群里反馈";
 "update.route.open" = "打开";
 "main.whats_new.title" = "Pacer %@ 新功能";
-"main.welcome.title" = "欢迎使用 Codex Pacer";
+"main.welcome.title" = "欢迎使用 HerderIsland";
 "main.welcome.services_title" = "选择要追踪的服务";
 "main.welcome.finish_title" = "最后几项设置";
 "main.welcome.continue" = "继续";

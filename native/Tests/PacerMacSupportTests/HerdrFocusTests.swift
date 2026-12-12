@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import PacerCore
 import PacerMacSupport
 import XCTest
 
@@ -20,6 +21,16 @@ final class HerdrFocusTests: XCTestCase {
     func testMissingOrNonCodexTerminalNeverReceivesAFocusCommand() async throws {
         for body in [Data(#"{"spaces":[]}"#.utf8), snapshot(app: "claude-code")] {
             let result = try await exchange(replies: [body])
+            XCTAssertThrowsError(try result.get()) { XCTAssertEqual($0 as? HerdrAppError, .focusFailed) }
+        }
+    }
+
+    func testClaudeTaskFocusRequiresRemoteClaudeAndVerifiedSelection() async throws {
+        let success = try await exchange(replies: [snapshot(app: "claude-code"), Data(#"{"ok":true}"#.utf8), selected(terminal)], provider: .claude)
+        XCTAssertNoThrow(try success.get())
+        for replies in [[snapshot()], [snapshot(app: "claude-code", machine: nil)],
+                        [snapshot(app: "claude-code"), Data(#"{"ok":true}"#.utf8), selected("other/t1")]] {
+            let result = try await exchange(replies: replies, provider: .claude)
             XCTAssertThrowsError(try result.get()) { XCTAssertEqual($0 as? HerdrAppError, .focusFailed) }
         }
     }
@@ -52,7 +63,7 @@ final class HerdrFocusTests: XCTestCase {
         try! JSONSerialization.data(withJSONObject: ["agent": address])
     }
 
-    private func exchange(replies: [Data], focusAgent: HerdrAgent? = nil) async throws -> Result<Void, Error> {
+    private func exchange(replies: [Data], focusAgent: HerdrAgent? = nil, provider: AgentProvider = .codex) async throws -> Result<Void, Error> {
         let path = "/tmp/herdr-focus-\(UUID().uuidString).sock"
         let listener = Darwin.socket(AF_UNIX, SOCK_STREAM, 0)
         guard listener >= 0 else { throw HerdrAppError.connectionFailed }
@@ -111,7 +122,7 @@ final class HerdrFocusTests: XCTestCase {
         let result = await Task.detached {
             Result {
                 if let focusAgent { try HerdrAppClient.focusAgent(focusAgent, socketPath: path) }
-                else { try HerdrAppClient.focus(terminal: terminal, socketPath: path) }
+                else { try HerdrAppClient.focus(terminal: terminal, provider: provider, socketPath: path) }
             }
         }.value
         await fulfillment(of: [served], timeout: 5)

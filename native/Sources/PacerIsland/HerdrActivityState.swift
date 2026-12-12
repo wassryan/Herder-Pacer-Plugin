@@ -17,9 +17,9 @@ struct HerdrActivityState {
     var activities: [SessionActivity] { entries.values.map(\.activity).sorted { $0.id < $1.id } }
 
     func terminal(for activity: SessionActivity) -> String? {
-        guard connected, activity.provider == .codex else { return nil }
+        guard connected else { return nil }
         return entries.values.first {
-            $0.activity.id == activity.id && $0.activity.sourceHostID == activity.sourceHostID
+            $0.activity.id == activity.id && $0.activity.sourceHostID == activity.sourceHostID && $0.activity.provider == activity.provider
         }?.terminal
     }
 
@@ -31,10 +31,12 @@ struct HerdrActivityState {
             return
         }
         // 本机会话已有 Pacer hooks，不能再按终端重复计数。
-        let remote = agents.filter { $0.machine?.isEmpty == false && $0.app == "codex" }
+        let remote = agents.filter { $0.machine?.isEmpty == false && $0.provider != nil }
         let present = Set(remote.map(\.id))
         entries = entries.filter { present.contains($0.key) }
         for agent in remote {
+            // 同一终端改跑另一种服务时，不能沿用之前的任务及轮次。
+            if entries[agent.id]?.activity.provider != agent.provider { entries.removeValue(forKey: agent.id) }
             guard var entry = entries[agent.id] ?? makeEntry(agent, at: now) else { continue }
             let wasActive = [.working, .blocked].contains(entry.status)
             if [.working, .blocked].contains(agent.status), !wasActive {
@@ -62,10 +64,14 @@ struct HerdrActivityState {
     }
 
     private func makeEntry(_ agent: HerdrAgent, at now: Date) -> Entry? {
-        guard [.working, .blocked].contains(agent.status), let machine = agent.machine else { return nil }
-        var activity = SessionActivity(id: "herdr:" + agent.id + ":terminal", project: agent.space,
-            sourceHost: machine, sourceHostID: "herdr:" + machine)
-        activity.setCodexOrigin(.init(embedded: true, ignored: false))
+        guard [.working, .blocked].contains(agent.status), let machine = agent.machine, let provider = agent.provider else { return nil }
+        // 保留已有 Codex 任务标识；Claude 使用独立标识，避免终端切换服务后混淆完成卡。
+        let session = provider == .codex ? agent.id : "claude:" + agent.id
+        // Herdr 没有提供服务端会话 ID，不能从终端标识推断，否则多个 Claude 任务会合并。
+        var activity = SessionActivity(id: "herdr:" + session + ":terminal", project: agent.space,
+            sourceHost: machine, sourceHostID: "herdr:" + machine, provider: provider, inferSessionID: false)
+        if provider == .codex { activity.setCodexOrigin(.init(embedded: true, ignored: false)) }
+        else { activity.setClaudeLaunch(embedded: true) }
         return Entry(activity: activity, terminal: agent.terminal, status: agent.status, started: now)
     }
 }

@@ -147,7 +147,7 @@
 "activity.unknown" = "Status unconfirmed";
 "activity.waiting" = "Waiting for reply";
 "activity.waiting_long" = "Waiting for your reply";
-"app.launch_failed" = "Could Not Start Codex Pacer";
+"app.launch_failed" = "Could Not Start HerderIsland";
 "build.development" = "Development";
 "chart.accessibility" = "Remaining quota in the current window, with %ld displayed samples. The dashed line is an even-pace reference.";
 "chart.actual_quota" = "Actual quota";
@@ -217,7 +217,7 @@
 "common.more" = "More";
 "common.pin" = "Keep Expanded";
 "activity.mark_all_read" = "Mark All as Read";
-"common.quit" = "Quit Codex Pacer";
+"common.quit" = "Quit HerderIsland";
 "common.refresh" = "Refresh";
 "common.restore_defaults" = "Restore Defaults";
 "common.retry" = "Rescan and Retry";
@@ -250,12 +250,12 @@
 "diagnostic.truncated" = "%@\n(The remaining error details were omitted because the message is too long)";
 "language.label" = "App Language";
 "language.missing_helper" = "The relaunch helper is missing.";
-"language.restart_failed" = "Codex Pacer couldn’t restart automatically. Quit and open it again.\n%1$@";
-"language.restart_hint" = "Restart Codex Pacer to switch to this language.";
+"language.restart_failed" = "HerderIsland couldn’t restart automatically. Quit and open it again.\n%1$@";
+"language.restart_hint" = "Restart HerderIsland to switch to this language.";
 "language.restart_now" = "Restart Now";
 "language.system" = "Follow macOS";
 "language.update_busy" = "An update check or installation is in progress. Finish it before changing the language.";
-"menu.settings_title" = "Codex Pacer Settings";
+"menu.settings_title" = "HerderIsland Settings";
 "notice.body" = "%1$@: %2$@";
 "notice.low_quota" = "Quota is low";
 "notice.quota_remaining" = "%1$@: %2$ld%% remaining";
@@ -556,7 +556,7 @@
 "settings.module_off" = "Off";
 "settings.pane.help" = "Help";
 "settings.pane.support" = "Support Pacer";
-"support.thanks.title" = "Thanks for using Codex Pacer";
+"support.thanks.title" = "Thanks for using HerderIsland";
 "support.thanks.detail" = "Pacer is free and open source. If it helps your day, here are a few small ways to help it back.";
 "support.star.title" = "Give Pacer a star";
 "support.star.detail" = "We look first at feature requests and bug reports from people who’ve starred Pacer.";
@@ -568,8 +568,8 @@
 "support.share.action" = "Share…";
 "support.share.copy" = "Copy Link";
 "support.share.copied" = "Copied";
-"support.share.subject" = "Codex Pacer";
-"support.share.message" = "Codex Pacer: a Dynamic Island for your Mac that keeps an eye on Codex, Claude Code and DeepSeek Harness.";
+"support.share.subject" = "HerderIsland";
+"support.share.message" = "HerderIsland: a Dynamic Island for your Mac that keeps an eye on Codex, Claude Code and DeepSeek Harness.";
 "support.coffee.title" = "Buy us a coffee";
 "support.coffee.detail" = "Entirely optional. Nothing in Pacer depends on it.";
 "support.code.wechat" = "WeChat";
@@ -659,7 +659,7 @@
 "connections.host.codex_signed_out" = "Sign in to Codex on this host so Claude can use it.";
 "connections.host.plugin_conflict" = "Resolve the Pacer plugin conflict in Claude on this host.";
 "connections.host.codex_check" = "Check that Codex runs on this host, then retry.";
-"welcome.window_title" = "Welcome to Codex Pacer";
+"welcome.window_title" = "Welcome to HerderIsland";
 "welcome.layout.title" = "Customize the Collapsed Bar";
 "welcome.go" = "Go";
 "welcome.done" = "Start Using Pacer";
@@ -710,12 +710,12 @@
 "welcome.placement.island_detail" = "At the top center of the screen, joined to the notch.";
 "welcome.placement.free_detail" = "Drag it anywhere; near a screen edge it snaps into a strip.";
 "settings.open_at_login" = "Open at Login";
-"settings.open_at_login_detail" = "Start Codex Pacer when you log in to your Mac";
-"settings.login_item_approval" = "macOS hasn’t allowed Codex Pacer to open at login. Allow it in System Settings > General > Login Items.";
+"settings.open_at_login_detail" = "Start HerderIsland when you log in to your Mac";
+"settings.login_item_approval" = "macOS hasn’t allowed HerderIsland to open at login. Allow it in System Settings > General > Login Items.";
 "settings.login_item_open" = "Login Items…";
 "settings.login_item_failed" = "Open at Login couldn’t be changed: %@";
 "whats_new.window_title" = "What’s New";
-"whats_new.title" = "What’s New in Codex Pacer";
+"whats_new.title" = "What’s New in HerderIsland";
 "whats_new.version" = "Version %@";
 "whats_new.release_notes" = "Release Notes";
 "whats_new.earlier" = "Earlier Versions";
@@ -1164,7 +1164,7 @@
 "update.failure.retry_check" = "Check Again";
 "update.failure.retry_download" = "Try Again";
 "update.failure.install_windows" = "Run the downloaded installer to install over this version. Your settings and data stay.";
-"update.failure.install_mac" = "Open the dmg and drag Codex Pacer into Applications to replace this version. Your settings and data stay.";
+"update.failure.install_mac" = "Open the dmg and drag HerderIsland into Applications to replace this version. Your settings and data stay.";
 "update.failure.banner_check" = "Couldn’t check for updates";
 "update.failure.banner_check_detail" = "This network may not reach GitHub. You can get new versions another way.";
 "update.failure.banner_download_detail" = "Couldn’t download it from GitHub. You can get it another way.";
@@ -1179,7 +1179,7 @@
 "update.route.qq_detail" = "Get the installer from the group files, or report a problem there";
 "update.route.open" = "Open";
 "main.whats_new.title" = "What’s New in Pacer %@";
-"main.welcome.title" = "Welcome to Codex Pacer";
+"main.welcome.title" = "Welcome to HerderIsland";
 "main.welcome.services_title" = "Choose What to Track";
 "main.welcome.finish_title" = "A Few Choices";
 "main.welcome.continue" = "Continue";

@@ -30,7 +30,7 @@ task_notes_zh="$task_root/docs/release-notes-${task_version}.zh-CN.md"
 [[ -f "$task_notes" ]] || { echo "Missing release notes: $task_notes" >&2; exit 1; }
 [[ -f "$task_notes_zh" ]] || { echo "Missing release notes: $task_notes_zh" >&2; exit 1; }
 task_build="$(mktemp -d /private/tmp/codex-pacer-release.XXXXXX)"
-task_app="$task_build/stage/Codex Pacer.app"
+task_app="$task_build/stage/HerderIsland.app"
 task_name="Codex-Pacer-${task_version}-universal.dmg"
 task_output="$task_root/output/releases/$task_version"
 if [[ "$task_mode" == unsigned ]]; then
@@ -68,9 +68,9 @@ task_mount="$task_build/mount"
 mkdir -p "$task_mount"
 trap 'hdiutil detach "$task_mount" >/dev/null 2>&1 || true' EXIT
 hdiutil attach -readonly -nobrowse -mountpoint "$task_mount" "$task_dmg" >/dev/null
-codesign --verify --strict "$task_mount/Codex Pacer.app"
+codesign --verify --strict "$task_mount/HerderIsland.app"
 [[ "$(readlink "$task_mount/Applications")" == /Applications ]]
-cmp "$task_app/Contents/MacOS/CodexPacerIsland" "$task_mount/Codex Pacer.app/Contents/MacOS/CodexPacerIsland"
+cmp "$task_app/Contents/MacOS/CodexPacerIsland" "$task_mount/HerderIsland.app/Contents/MacOS/CodexPacerIsland"
 hdiutil detach "$task_mount" >/dev/null
 trap - EXIT
 cp -X "$task_dmg" "$task_output/$task_name"
@@ -80,7 +80,7 @@ out, build, version, commit, mode, filename = sys.argv[1:]
 trusted = mode == 'signed'
 pathlib.Path(out, 'build.json').write_text(json.dumps({
     'version': version, 'commit': commit, 'architectures': ['arm64', 'x86_64'],
-    'appPath': str(pathlib.Path(build, 'stage', 'Codex Pacer.app')),
+    'appPath': str(pathlib.Path(build, 'stage', 'HerderIsland.app')),
     'distribution': mode, 'filename': filename,
     'signatureType': 'Developer ID' if trusted else 'ad-hoc',
     'developerIDSigned': trusted, 'signed': trusted, 'notarized': trusted, 'stapled': trusted

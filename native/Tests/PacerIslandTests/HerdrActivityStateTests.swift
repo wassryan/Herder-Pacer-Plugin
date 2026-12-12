@@ -28,7 +28,7 @@ final class HerdrActivityStateTests: XCTestCase {
     func testRemoteCodexWorkingAndBlockedBecomeTasksWithoutLocalDuplicates() {
         var state = HerdrActivityState()
         state.update([agent(.working), agent(.working, machine: nil),
-                      agent(.working, app: "claude-code")], connected: true, at: now)
+                      agent(.working, app: "other-provider")], connected: true, at: now)
         XCTAssertEqual(state.activities.count, 1)
         XCTAssertEqual(state.activities.first?.phase, .running)
         XCTAssertEqual(state.activities.first?.sourceHost, "remote")
@@ -72,6 +72,25 @@ final class HerdrActivityStateTests: XCTestCase {
         XCTAssertEqual(resumed.turnStartedAt, now.addingTimeInterval(2))
     }
 
+    func testRemoteClaudeKeepsItsProviderAndRejectsOldRouteAfterProviderChange() throws {
+        var state = HerdrActivityState()
+        state.update([agent(.working, app: "claude-code")], connected: true, at: now)
+        let claude = try XCTUnwrap(state.activities.first)
+        XCTAssertEqual(claude.provider, .claude)
+        XCTAssertTrue(claude.launchedByEmbeddingApp)
+        XCTAssertNil(claude.threadID)
+        XCTAssertNil(claude.threadURL)
+        XCTAssertEqual(state.terminal(for: claude), "term")
+        state.update([agent(.working)], connected: true, at: now.addingTimeInterval(1))
+        let codex = try XCTUnwrap(state.activities.first)
+        XCTAssertEqual(codex.provider, .codex)
+        XCTAssertNotEqual(codex.id, claude.id)
+        XCTAssertNil(state.terminal(for: claude))
+        XCTAssertEqual(state.terminal(for: codex), "term")
+        state.update([agent(.done, app: "claude-code")], connected: true, at: now.addingTimeInterval(2))
+        XCTAssertTrue(state.activities.isEmpty)
+    }
+
     private func agent(_ status: HerdrAgent.Status, machine: String? = "remote", app: String = "codex") -> HerdrAgent {
         .init(id: "synthetic", terminal: "term", app: app, name: "Task", machine: machine,
               space: "Space", tab: "Tab", status: status)
@@ -81,152 +100,273 @@ final class HerdrActivityStateTests: XCTestCase {
 @MainActor
 final class HerdrActivityIntegrationTests: XCTestCase {
     func testObservedRemoteCompletionPopsOnceWhileCollapsed() async throws {
-        let (model, _) = try fixture()
-        model.islandAlertPopups = true
-        model.close()
-        var announcements = 0
-        model.onAlertAnnouncement = { _ in announcements += 1 }
-        model.receiveHerdrUpdate([agent(.working)], connected: true)
-        XCTAssertNil(model.alert)
-        model.receiveHerdrUpdate([agent(.done)], connected: true)
-        XCTAssertEqual(model.alert?.latest.kind, .completed)
-        let ended = try XCTUnwrap(model.pendingCompletions.first)
-        XCTAssertTrue(model.isUnreadCompletion(ended))
-        XCTAssertEqual(model.alert?.latest.activity.id, ended.id)
-        model.receiveHerdrUpdate([agent(.done)], connected: true)
-        XCTAssertEqual(announcements, 1)
-        model.dismissAlert()
-        model.receiveHerdrUpdate([agent(.done)], connected: true)
-        XCTAssertNil(model.alert)
-        model.receiveHerdrUpdate([agent(.working)], connected: true)
-        model.receiveHerdrUpdate([agent(.done)], connected: true)
-        XCTAssertEqual(announcements, 2)
-        XCTAssertEqual(model.alert?.latest.kind, .completed)
-        await model.shutdown()
+        for provider in [AgentProvider.codex, .claude] {
+            func agent(_ status: HerdrAgent.Status) -> HerdrAgent {
+                self.agent(status, app: provider == .codex ? "codex" : "claude-code")
+            }
+            let (model, _) = try fixture(provider: provider)
+            model.islandAlertPopups = true
+            model.close()
+            var announcements = 0
+            model.onAlertAnnouncement = { _ in announcements += 1 }
+            model.receiveHerdrUpdate([agent(.working)], connected: true)
+            XCTAssertNil(model.alert)
+            model.receiveHerdrUpdate([agent(.done)], connected: true)
+            XCTAssertEqual(model.alert?.latest.kind, .completed)
+            let ended = try XCTUnwrap(model.pendingCompletions.first)
+            XCTAssertTrue(model.isUnreadCompletion(ended))
+            XCTAssertEqual(model.alert?.latest.activity.id, ended.id)
+            model.receiveHerdrUpdate([agent(.done)], connected: true)
+            XCTAssertEqual(announcements, 1)
+            model.dismissAlert()
+            model.receiveHerdrUpdate([agent(.done)], connected: true)
+            XCTAssertNil(model.alert)
+            model.receiveHerdrUpdate([agent(.working)], connected: true)
+            model.receiveHerdrUpdate([agent(.done)], connected: true)
+            XCTAssertEqual(announcements, 2)
+            XCTAssertEqual(model.alert?.latest.kind, .completed)
+            await model.shutdown()
+        }
     }
 
     func testStartupAndReconnectDoNotReplayCompletedTaskAlerts() async throws {
-        let (model, _) = try fixture()
-        model.islandAlertPopups = true
-        model.close()
-        model.receiveHerdrUpdate([agent(.done)], connected: true)
-        XCTAssertNil(model.alert)
-        XCTAssertTrue(model.activities.isEmpty)
-        model.receiveHerdrUpdate([agent(.working)], connected: true)
-        model.receiveHerdrUpdate([], connected: false)
-        model.receiveHerdrUpdate([agent(.done)], connected: true)
-        XCTAssertNil(model.alert)
-        XCTAssertTrue(model.pendingCompletions.isEmpty)
-        XCTAssertEqual(model.activities.first?.isHistoricalCompletion, true)
-        model.receiveHerdrUpdate([agent(.working)], connected: true)
-        model.receiveHerdrUpdate([agent(.done)], connected: true)
-        XCTAssertEqual(model.alert?.latest.kind, .completed)
-        await model.shutdown()
+        for provider in [AgentProvider.codex, .claude] {
+            func agent(_ status: HerdrAgent.Status) -> HerdrAgent {
+                self.agent(status, app: provider == .codex ? "codex" : "claude-code")
+            }
+            let (model, _) = try fixture(provider: provider)
+            model.islandAlertPopups = true
+            model.close()
+            model.receiveHerdrUpdate([agent(.done)], connected: true)
+            XCTAssertNil(model.alert)
+            XCTAssertTrue(model.activities.isEmpty)
+            model.receiveHerdrUpdate([agent(.working)], connected: true)
+            model.receiveHerdrUpdate([], connected: false)
+            model.receiveHerdrUpdate([agent(.done)], connected: true)
+            XCTAssertNil(model.alert)
+            XCTAssertTrue(model.pendingCompletions.isEmpty)
+            XCTAssertEqual(model.activities.first?.isHistoricalCompletion, true)
+            model.receiveHerdrUpdate([agent(.working)], connected: true)
+            model.receiveHerdrUpdate([agent(.done)], connected: true)
+            XCTAssertEqual(model.alert?.latest.kind, .completed)
+            await model.shutdown()
+        }
     }
 
     func testRemoteCompletionRespectsPopupAndExpandedPanelSettings() async throws {
-        let (model, _) = try fixture()
-        model.islandAlertPopups = false
-        model.close()
-        model.receiveHerdrUpdate([agent(.working)], connected: true)
-        model.receiveHerdrUpdate([agent(.done)], connected: true)
-        XCTAssertNil(model.alert)
-        XCTAssertEqual(model.pendingCompletions.count, 1)
-        model.islandAlertPopups = true
-        model.setExpanded(true)
-        model.receiveHerdrUpdate([agent(.working)], connected: true)
-        model.receiveHerdrUpdate([agent(.done)], connected: true)
-        XCTAssertNil(model.alert)
-        await model.shutdown()
+        for provider in [AgentProvider.codex, .claude] {
+            func agent(_ status: HerdrAgent.Status) -> HerdrAgent {
+                self.agent(status, app: provider == .codex ? "codex" : "claude-code")
+            }
+            let (model, _) = try fixture(provider: provider)
+            model.islandAlertPopups = false
+            model.close()
+            model.receiveHerdrUpdate([agent(.working)], connected: true)
+            model.receiveHerdrUpdate([agent(.done)], connected: true)
+            XCTAssertNil(model.alert)
+            XCTAssertEqual(model.pendingCompletions.count, 1)
+            model.islandAlertPopups = true
+            model.setExpanded(true)
+            model.receiveHerdrUpdate([agent(.working)], connected: true)
+            model.receiveHerdrUpdate([agent(.done)], connected: true)
+            XCTAssertNil(model.alert)
+            await model.shutdown()
+        }
     }
 
     func testCompletedRemoteTaskOpensAndClearsOnlyAfterSuccess() async throws {
-        let (model, _) = try fixture()
-        model.receiveHerdrUpdate([agent(.working)], connected: true)
-        model.receiveHerdrUpdate([agent(.done)], connected: true)
-        let ended = try XCTUnwrap(model.activities.first { $0.phase == .completed })
-        XCTAssertTrue(model.canOpen(ended))
+        for provider in [AgentProvider.codex, .claude] {
+            func agent(_ status: HerdrAgent.Status) -> HerdrAgent {
+                self.agent(status, app: provider == .codex ? "codex" : "claude-code")
+            }
+            let (model, _) = try fixture(provider: provider)
+            model.receiveHerdrUpdate([agent(.working)], connected: true)
+            model.receiveHerdrUpdate([agent(.done)], connected: true)
+            let ended = try XCTUnwrap(model.activities.first { $0.phase == .completed })
+            XCTAssertTrue(model.canOpen(ended))
+            model.onOpenActivity = { _ in .failed("Synthetic failure") }
+            model.open(ended)
+            let failed = try await TestWait.until { model.navigationError != nil }
+            XCTAssertTrue(failed)
+            XCTAssertTrue(model.activities.contains { $0.id == ended.id })
+            var openedTerminal: String?
+            model.onOpenActivity = { activity in
+                openedTerminal = model.herdrTerminal(for: activity)
+                return .openedConversation
+            }
+            model.open(ended)
+            let opened = try await TestWait.until { !model.activities.contains { $0.id == ended.id } }
+            XCTAssertTrue(opened)
+            XCTAssertEqual(openedTerminal, "term")
+            model.receiveHerdrUpdate([agent(.done)], connected: true)
+            XCTAssertFalse(model.activities.contains { $0.id == ended.id })
+            model.receiveHerdrUpdate([], connected: false)
+            XCTAssertFalse(model.canOpen(ended))
+            await model.shutdown()
+        }
+    }
+
+    func testPollingPublishesRemoteTaskAndStopClearsActiveCount() async throws {
+        for provider in [AgentProvider.codex, .claude] {
+            func agent(_ status: HerdrAgent.Status) -> HerdrAgent {
+                self.agent(status, app: provider == .codex ? "codex" : "claude-code")
+            }
+            let (model, _) = try fixture(provider: provider)
+            let snapshot = [agent(.working)]
+            let monitor = HerdrMonitor(read: { _ in snapshot })
+            monitor.onUpdate = { model.receiveHerdrUpdate($0, connected: $1) }
+            defer { monitor.stop() }
+            monitor.start()
+            let received = try await TestWait.until { model.running.count == 1 }
+            XCTAssertTrue(received)
+            XCTAssertEqual(model.headerActivity().activeCount, 1)
+            monitor.stop()
+            XCTAssertTrue(model.running.isEmpty)
+            XCTAssertTrue(model.pendingCompletions.isEmpty)
+            await model.shutdown()
+        }
+    }
+
+    func testRemoteTaskReachesHeaderAndSurvivesOtherCollectorUpdates() async throws {
+        for provider in [AgentProvider.codex, .claude] {
+            func agent(_ status: HerdrAgent.Status) -> HerdrAgent {
+                self.agent(status, app: provider == .codex ? "codex" : "claude-code")
+            }
+            let (model, defaults) = try fixture(provider: provider)
+            defer { model.herdrMonitor.stop() }
+            let working = agent(.working)
+            model.receiveHerdrUpdate([working], connected: true)
+            XCTAssertEqual(model.running.count, 1)
+            XCTAssertEqual(model.visibleActivities.count, 1)
+            let activity = try XCTUnwrap(model.activities.first)
+            XCTAssertTrue(model.canOpen(activity))
+            XCTAssertEqual(model.herdrTerminal(for: activity), "term")
+            XCTAssertNil(activity.threadURL)
+            XCTAssertEqual(model.headerActivity().activeCount, 1)
+
+            model.receiveRemoteUpdate([], statuses: [:], unavailable: [], requests: [], names: [])
+            model.receiveLocalUpdate([], requests: [])
+            XCTAssertEqual(model.running.count, 1)
+            model.receiveHerdrUpdate([agent(.blocked)], connected: true)
+            XCTAssertEqual(model.running.count, 0)
+            XCTAssertEqual(model.waiting.count, 1)
+            model.receiveHerdrUpdate([], connected: false)
+            XCTAssertTrue(model.running.isEmpty)
+            XCTAssertTrue(model.waiting.isEmpty)
+            XCTAssertTrue(model.pendingCompletions.isEmpty)
+
+            model.receiveHerdrUpdate([working], connected: true)
+            defaults.set(false, forKey: "monitorSSH")
+            model.receiveHerdrUpdate([working], connected: true)
+            XCTAssertTrue(model.activities.isEmpty)
+            await model.shutdown()
+        }
+    }
+
+    func testClaudeCollectorUpdatesAndVisibilityDoNotLoseHerdrTasks() async throws {
+        let (model, defaults) = try fixture(provider: .claude)
+        let working = agent(.working, app: "claude-code")
+        model.receiveHerdrUpdate([working], connected: true)
+        XCTAssertEqual(model.running.map(\.provider), [.claude])
+        XCTAssertEqual(model.headerActivity().activeCount, 1)
+        let activity = try XCTUnwrap(model.activities.first)
+        XCTAssertTrue(model.canOpen(activity))
+        var local = SessionActivity(id: "synthetic-local-claude", provider: .claude)
+        local.applyObservedTurn(.working(.working), id: "local-turn", started: Date(), at: Date(), live: false)
+        model.receiveClaudeUpdate([local], statuses: [:], requests: [])
+        model.receiveRemoteUpdate([], statuses: [:], unavailable: [], requests: [], names: [])
+        XCTAssertEqual(Set(model.running.map(\.id)), Set([activity.id, local.canonicalized().id]))
+        model.receiveClaudeUpdate([], statuses: [:], requests: [])
+        XCTAssertEqual(model.running.map(\.id), [activity.id])
+        defaults.set(false, forKey: "showEmbeddedClaudeSessions")
+        model.refilterEmbeddedSessions()
+        XCTAssertTrue(model.visibleActivities.isEmpty)
+        defaults.set(true, forKey: "showEmbeddedClaudeSessions")
+        model.refilterEmbeddedSessions()
+        XCTAssertEqual(model.running.map(\.id), [activity.id])
+        defaults.set(false, forKey: "monitorSSH")
+        model.receiveHerdrUpdate([working], connected: true)
+        XCTAssertTrue(model.activities.isEmpty)
+        XCTAssertFalse(model.canOpen(activity))
+        await model.shutdown()
+    }
+
+    func testClaudeTerminalsOnTheSameMachineKeepSeparateTaskIdentities() async throws {
+        let (model, _) = try fixture(provider: .claude)
+        let first = agent(.working, app: "claude-code")
+        let second = HerdrAgent(id: "other-terminal", terminal: "remote/t2", app: "claude-code", name: "Other task",
+            machine: "remote", space: "Space", tab: "Tab", status: .working)
+        let codex = HerdrAgent(id: "codex-terminal", terminal: "remote/t3", app: "codex", name: "Codex task",
+            machine: "remote", space: "Space", tab: "Tab", status: .working)
+        let local = HerdrAgent(id: "local-terminal", terminal: "t4", app: "claude-code", name: "Local task",
+            machine: nil, space: "Space", tab: "Tab", status: .working)
+        model.receiveHerdrUpdate([first, second, codex, local], connected: true)
+        XCTAssertEqual(model.running.count, 2)
+        XCTAssertEqual(model.headerActivity().activeCount, 2)
+        XCTAssertEqual(Set(model.running.map(\.id)).count, 2)
+        XCTAssertTrue(model.running.allSatisfy { $0.provider == .claude && $0.threadID == nil })
+        XCTAssertEqual(Set(model.running.compactMap { model.herdrTerminal(for: $0) }), Set([first.terminal, second.terminal]))
+        await model.shutdown()
+    }
+
+    func testHerdrClaudeTasksRemainVisibleAndOpenWithClaudeModuleDisabled() async throws {
+        let (model, defaults) = try fixture(provider: .claude, moduleEnabled: false, demo: false)
+        XCTAssertFalse(model.isModuleEnabled(.claude))
+        XCTAssertFalse(model.isModuleEnabled(.codex))
+        model.close()
+        let working = agent(.working, app: "claude-code")
+        model.receiveHerdrUpdate([working], connected: true)
+        let running = try XCTUnwrap(model.running.first)
+        XCTAssertEqual(model.visibleActivities.map(\.id), [running.id])
+        XCTAssertEqual(model.headerActivity().activeCount, 1)
+        XCTAssertEqual(model.herdrTerminal(for: running), working.terminal)
+        model.receiveClaudeUpdate([], statuses: [:], requests: [])
+        XCTAssertEqual(model.running.map(\.id), [running.id])
+        model.receiveHerdrUpdate([agent(.done, app: "claude-code")], connected: true)
+        let ended = try XCTUnwrap(model.pendingCompletions.first)
+        XCTAssertEqual(model.alert?.latest.kind, .completed)
         model.onOpenActivity = { _ in .failed("Synthetic failure") }
         model.open(ended)
         let failed = try await TestWait.until { model.navigationError != nil }
         XCTAssertTrue(failed)
-        XCTAssertTrue(model.activities.contains { $0.id == ended.id })
-        var openedTerminal: String?
+        XCTAssertTrue(model.isUnreadCompletion(ended))
+        var opened = false
         model.onOpenActivity = { activity in
-            openedTerminal = model.herdrTerminal(for: activity)
+            opened = model.herdrTerminal(for: activity) == working.terminal
             return .openedConversation
         }
         model.open(ended)
-        let opened = try await TestWait.until { !model.activities.contains { $0.id == ended.id } }
-        XCTAssertTrue(opened)
-        XCTAssertEqual(openedTerminal, "term")
-        model.receiveHerdrUpdate([agent(.done)], connected: true)
-        XCTAssertFalse(model.activities.contains { $0.id == ended.id })
-        model.receiveHerdrUpdate([], connected: false)
-        XCTAssertFalse(model.canOpen(ended))
-        await model.shutdown()
-    }
-
-    func testPollingPublishesRemoteTaskAndStopClearsActiveCount() async throws {
-        let (model, _) = try fixture()
-        let snapshot = [agent(.working)]
-        let monitor = HerdrMonitor(read: { _ in snapshot })
-        monitor.onUpdate = { model.receiveHerdrUpdate($0, connected: $1) }
-        defer { monitor.stop() }
-        monitor.start()
-        let received = try await TestWait.until { model.running.count == 1 }
-        XCTAssertTrue(received)
-        XCTAssertEqual(model.headerActivity().activeCount, 1)
-        monitor.stop()
-        XCTAssertTrue(model.running.isEmpty)
-        XCTAssertTrue(model.pendingCompletions.isEmpty)
-        await model.shutdown()
-    }
-
-    func testRemoteTaskReachesHeaderAndSurvivesOtherCollectorUpdates() async throws {
-        let (model, defaults) = try fixture()
-        defer { model.herdrMonitor.stop() }
-        let working = agent(.working)
-        model.receiveHerdrUpdate([working], connected: true)
-        XCTAssertEqual(model.running.count, 1)
-        XCTAssertEqual(model.visibleActivities.count, 1)
-        let activity = try XCTUnwrap(model.activities.first)
-        XCTAssertTrue(model.canOpen(activity))
-        XCTAssertEqual(model.herdrTerminal(for: activity), "term")
-        XCTAssertNil(activity.threadURL)
-        XCTAssertEqual(model.headerActivity().activeCount, 1)
-
-        model.receiveRemoteUpdate([], statuses: [:], unavailable: [], requests: [], names: [])
-        model.receiveLocalUpdate([], requests: [])
-        XCTAssertEqual(model.running.count, 1)
-        model.receiveHerdrUpdate([agent(.blocked)], connected: true)
-        XCTAssertEqual(model.running.count, 0)
-        XCTAssertEqual(model.waiting.count, 1)
-        model.receiveHerdrUpdate([], connected: false)
-        XCTAssertTrue(model.running.isEmpty)
-        XCTAssertTrue(model.waiting.isEmpty)
-        XCTAssertTrue(model.pendingCompletions.isEmpty)
-
+        let finished = try await TestWait.until { opened && model.pendingCompletions.isEmpty }
+        XCTAssertTrue(finished)
+        XCTAssertEqual(defaults.string(forKey: "providerModule.claude"), "disabled")
         model.receiveHerdrUpdate([working], connected: true)
         defaults.set(false, forKey: "monitorSSH")
         model.receiveHerdrUpdate([working], connected: true)
-        XCTAssertTrue(model.activities.isEmpty)
+        XCTAssertTrue(model.visibleActivities.isEmpty)
+        XCTAssertFalse(model.canOpen(running))
         await model.shutdown()
     }
 
-    private func fixture() throws -> (IslandModel, UserDefaults) {
+    private func fixture(provider: AgentProvider = .codex, moduleEnabled: Bool = true, demo: Bool = true) throws -> (IslandModel, UserDefaults) {
         let domain = testDefaultsName("herdr-activity")
         let defaults = try XCTUnwrap(UserDefaults(suiteName: domain))
         addTeardownBlock { removeTestDefaults(domain) }
-        ProviderModules(codexMode: .enabled, claudeMode: .disabled).save(to: defaults)
-        let model = IslandModel(demo: true, demoArguments: nil, defaults: defaults,
-            installation: ProviderInstallationDetection(codexInstalled: false, claudeInstalled: false))
+        ProviderModules(codexMode: moduleEnabled && provider == .codex ? .enabled : .disabled,
+                        claudeMode: moduleEnabled && provider == .claude ? .enabled : .disabled).save(to: defaults)
+        let folder = URL(fileURLWithPath: domain).deletingLastPathComponent()
+        defaults.set(folder.appendingPathComponent("codex").path, forKey: "codexHome")
+        defaults.set(folder.appendingPathComponent("claude").path, forKey: "claudeHome")
+        defaults.set(false, forKey: IslandModel.monitorsDurableKey)
+        let model = IslandModel(demo: demo, demoArguments: nil, defaults: defaults,
+            installation: ProviderInstallationDetection(codexInstalled: false, claudeInstalled: false),
+            historyDirectory: folder.appendingPathComponent("history"),
+            completionDismissalStore: .init(fileURL: folder.appendingPathComponent("dismissals.json"), files: MacFileSystem()))
         model.hostApplicationResolver = { _, _, _ in [:] }
         return (model, defaults)
     }
 
-    private func agent(_ status: HerdrAgent.Status) -> HerdrAgent {
-        .init(id: "remote-terminal", terminal: "term", app: "codex", name: "Task", machine: "remote",
+    private func agent(_ status: HerdrAgent.Status, app: String = "codex") -> HerdrAgent {
+        .init(id: "remote-terminal", terminal: "term", app: app, name: "Task", machine: "remote",
               space: "Space", tab: "Tab", status: status)
     }
 }

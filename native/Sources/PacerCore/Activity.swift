@@ -556,7 +556,7 @@ public struct SessionActivity: Equatable, Sendable, Identifiable {
     }
 
     public init(id: String, project: String = L10n.text("activity.local_task"), sourceHost: String? = nil, sourceHostID: String? = nil, phaseAwareRate: Bool = false,
-                provider: AgentProvider = .codex, sessionID: String? = nil) {
+                provider: AgentProvider = .codex, sessionID: String? = nil, inferSessionID: Bool = true) {
         self.id = id
         self.provider = provider
         self.phaseAwareRate = phaseAwareRate
@@ -565,8 +565,9 @@ public struct SessionActivity: Equatable, Sendable, Identifiable {
         self.project = project
         // Canonical host IDs may contain dots (SSH aliases/IP addresses). Do
         // not strip a supposed file extension before checking their UUID tail.
+        // 只有终端等外部标识的来源可关闭推断，避免把标识尾段当作会话 ID。
         if let sessionID { threadID = provider.validatedSessionID(sessionID) }
-        else { threadID = provider.sessionID(in: id) }
+        else if inferSessionID { threadID = provider.sessionID(in: id) }
     }
 
     /// A session store can establish activity without identifying a turn.
