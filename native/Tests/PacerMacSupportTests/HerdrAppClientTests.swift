@@ -4,6 +4,17 @@ import XCTest
 import PacerMacSupport
 
 final class HerdrAppClientTests: XCTestCase {
+    func testClaudeTitlesRequireMatchingProviderAndFullRemoteAddress() {
+        let agents = ["a/t1", "b/t1", "c/t1", "t1"].map { terminal in
+            HerdrAgent(id: terminal, terminal: terminal, app: "claude-code", name: nil,
+                machine: terminal == "t1" ? nil : "remote", space: "Workspace", tab: "1", status: .working)
+        }
+        let response = Data(#"{"id":1,"result":{"terminals":[{"address":"a/t1","title":"Claude Alpha","status":{"app":"claude-code"}},{"address":"b/t1","title":"Claude Beta","status":{"app":"claude-code"}},{"address":"c/t1","title":"Wrong provider","status":{"app":"codex"}},{"address":"t1","title":"Local Claude","status":{"app":"claude-code"}}]}}"#.utf8)
+        let enriched = HerdrAppClient.applyingTerminalTitles(response, to: agents)
+        XCTAssertEqual(enriched.map(\.displayTitle), ["Claude Alpha", "Claude Beta", "Workspace", "Workspace"])
+        XCTAssertEqual(enriched.map(\.provider), [.claude, .claude, .claude, .claude])
+    }
+
     func testRemoteSessionTitleIsMatchedByFullTerminalAddress() {
         let agents = ["a/t1", "b/t1", "t1"].map { terminal in
             HerdrAgent(id: terminal, terminal: terminal, app: "codex", name: nil,

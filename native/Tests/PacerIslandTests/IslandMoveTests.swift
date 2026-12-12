@@ -54,7 +54,7 @@ final class IslandMoveTests: XCTestCase {
         let screen = TestScreen()
         let controller = PanelController(model: model, screens: { [screen] }, makeDisplayLink: { _, _, _ in nil })
         defer { controller.stop() }
-        let panel = try XCTUnwrap(NSApplication.shared.windows.first { $0.title == "Codex Pacer" && $0.isVisible })
+        let panel = try XCTUnwrap(NSApplication.shared.windows.first { $0.title == "HerderIsland" && $0.isVisible })
         let hidden = panel.frame
         XCTAssertEqual(hidden.width, 44)
         let approval = PendingAttentionRequest(id: "approval", threadID: "019a0000-0000-7000-8000-000000000001",
@@ -90,7 +90,7 @@ final class IslandMoveTests: XCTestCase {
         let controller = PanelController(model: model, screens: { [screen] }, mediaTime: { time },
                                          makeDisplayLink: { _, _, _ in nil })
         defer { controller.stop() }
-        let panel = try XCTUnwrap(NSApplication.shared.windows.first { $0.title == "Codex Pacer" && $0.isVisible })
+        let panel = try XCTUnwrap(NSApplication.shared.windows.first { $0.title == "HerderIsland" && $0.isVisible })
         let first = PendingAttentionRequest(id: "one", threadID: "019a0000-0000-7000-8000-000000000001",
             sourceHostID: nil, sourceName: nil, kind: .input, detectedAt: model.now)
         let second = PendingAttentionRequest(id: "two", threadID: "019a0000-0000-7000-8000-000000000002",
@@ -132,7 +132,7 @@ final class IslandMoveTests: XCTestCase {
                                          makeDisplayLink: { _, _, _ in nil },
                                          hardwareCameraFrame: { _ in CGRect(x: 507, y: 768, width: 186, height: 32) })
         defer { controller.stop() }
-        let panel = try XCTUnwrap(NSApplication.shared.windows.first { $0.title == "Codex Pacer" && $0.isVisible })
+        let panel = try XCTUnwrap(NSApplication.shared.windows.first { $0.title == "HerderIsland" && $0.isVisible })
         let newest = PendingAttentionRequest(id: "latest", threadID: "019a0000-0000-7000-8000-000000000001",
             sourceHostID: nil, sourceName: nil, kind: .approval, detectedAt: model.now)
         let other = PendingAttentionRequest(id: "other", threadID: "019a0000-0000-7000-8000-000000000002",
@@ -176,7 +176,7 @@ final class IslandMoveTests: XCTestCase {
         let controller = PanelController(model: model, screens: { [screen] }, mediaTime: { time },
                                          makeDisplayLink: { _, _, _ in nil }, hardwareCameraFrame: { _ in .zero })
         defer { controller.stop() }
-        let panel = try XCTUnwrap(NSApplication.shared.windows.first { $0.title == "Codex Pacer" && $0.isVisible })
+        let panel = try XCTUnwrap(NSApplication.shared.windows.first { $0.title == "HerderIsland" && $0.isVisible })
         XCTAssertFalse(model.isAttached)
         XCTAssertNil(model.dockedEdge, "Back at the top centre, the bar floats below the top edge")
         let bar = panel.frame
@@ -469,7 +469,7 @@ final class IslandMoveTests: XCTestCase {
         // A saved hide preference leaves the draggable bar at full size.
         model.close()
         model.islandHideMode = .always
-        let panel = try XCTUnwrap(NSApplication.shared.windows.first { $0.title == "Codex Pacer" && $0.isVisible })
+        let panel = try XCTUnwrap(NSApplication.shared.windows.first { $0.title == "HerderIsland" && $0.isVisible })
         XCTAssertGreaterThan(panel.frame.height, 6)
         model.onBeginMove?(CGPoint(x: 0.75, y: 0.5))
         XCTAssertTrue(model.islandMoving)

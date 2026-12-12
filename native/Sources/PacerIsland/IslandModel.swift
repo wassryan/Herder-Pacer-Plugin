@@ -1719,7 +1719,7 @@ final class IslandModel: ObservableObject {
             home.path == URL(fileURLWithPath: NSHomeDirectory() + "/.codex").standardizedFileURL.path)
     }
     func herdrTerminal(for activity: SessionActivity) -> String? {
-        guard isModuleEnabled(.codex), monitorsSSH else { return nil }
+        guard monitorsHerdrActivities(for: activity.provider) else { return nil }
         return herdrActivityState.terminal(for: activity)
     }
     func openHerdrAgent(_ agent: HerdrAgent) {
@@ -2032,10 +2032,7 @@ final class IslandModel: ObservableObject {
     private var claudeGeneration: Int { Int(lifecycle.version(.claude)) }
     /// Unfiltered reader state also feeds completion retention while embedded
     /// sessions are hidden. Only presentation and attention are filtered.
-    private var claudeReceivedActivities: [SessionActivity] {
-        get { activityState.claudeActivities }
-        set { activityState.claudeActivities = newValue }
-    }
+    private var claudeReceivedActivities: [SessionActivity] = []
     private var claudeReceivedRequests: [PendingAttentionRequest] {
         get { activityState.claudeReceivedRequests }
         set { activityState.claudeReceivedRequests = newValue }
@@ -2543,7 +2540,7 @@ final class IslandModel: ObservableObject {
         return activity.claudeCloud == nil ? nil : claudeCloudNavigationScope
     }
     private func acceptsNavigation(_ activity: SessionActivity) -> Bool {
-        !stopped && !sleeping && (isModuleEnabled(activity.provider) || demo)
+        !stopped && !sleeping && (isModuleEnabled(activity.provider) || herdrTerminal(for: activity) != nil || demo)
     }
     func open(_ activity: SessionActivity) {
         guard canOpen(activity), let target = conversationTarget(for: activity), let open = onOpenActivity,
@@ -3006,8 +3003,9 @@ final class IslandModel: ObservableObject {
             if activities.contains(where: { excluded.contains($0.id) }) { activities.removeAll { excluded.contains($0.id) } }
         }
         now = Date(); claudeStreamStatuses = statuses.filter { permitsSSHHost($0.key) }
-        activityState.replaceHarness(.claude, with: .init(activities: values.filter { !excluded.contains($0.id) && permitsSSHHost($0.sourceHostID) },
-            requests: requests.filter { permitsSSHHost($0.sourceHostID) }))
+        claudeReceivedActivities = values.filter { !excluded.contains($0.id) && permitsSSHHost($0.sourceHostID) }
+        claudeReceivedRequests = requests.filter { permitsSSHHost($0.sourceHostID) }
+        activityState.claudeActivities = claudeReceivedActivities + herdrActivities(for: .claude)
         let hidden = hiddenEmbeddedActivityIDs
         let measured = performance.filter { !excluded.contains($0.id) }
         completionInbox.updatePerformance(measured)
@@ -3234,10 +3232,21 @@ final class IslandModel: ObservableObject {
         combineActivities()
     }
 
+    private func monitorsHerdrActivities(for provider: AgentProvider) -> Bool {
+        // Herdr 已提供远端 Claude 状态，不依赖本机 Claude 模块或额度登录。
+        monitorsSSH && (provider == .claude || isModuleEnabled(provider))
+    }
+
+    private func herdrActivities(for provider: AgentProvider) -> [SessionActivity] {
+        guard monitorsHerdrActivities(for: provider) else { return [] }
+        return herdrActivityState.activities.filter { $0.provider == provider }
+    }
+
     private func combineActivities() {
         let oldHeight = panelContentHeight
-        let herdr = isModuleEnabled(.codex) && monitorsSSH ? herdrActivityState.activities : []
-        activityState.remoteActivities = sshActivities + durableActivities + herdr
+        activityState.remoteActivities = sshActivities + durableActivities + herdrActivities(for: .codex)
+        // 每次汇总都合并两路来源，避免 Claude 常规采集更新覆盖 Herdr 远端任务。
+        activityState.claudeActivities = claudeReceivedActivities + herdrActivities(for: .claude)
         activityState.codexDelegations = codexDelegationLinks(at: now)
         let update = activityState.reconcile(at: now, retention: completedRetention, visibility: activityVisibility)
         applyActivityUpdate(update)

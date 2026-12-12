@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import PacerCore
 
 public struct HerdrAgent: Sendable, Equatable, Identifiable {
     public enum Status: String, Sendable, Equatable {
@@ -32,6 +33,14 @@ public struct HerdrAgent: Sendable, Equatable, Identifiable {
     public var displayTitle: String {
         let tabName = Self.displayText(tab).flatMap { $0.allSatisfy(\.isNumber) ? nil : $0 }
         return title ?? Self.displayText(name) ?? tabName ?? Self.displayText(space) ?? app ?? "Agent"
+    }
+
+    public var provider: AgentProvider? {
+        switch app {
+        case "codex": .codex
+        case "claude-code": .claude
+        default: nil
+        }
     }
 
     private static func displayText(_ value: String?) -> String? {
@@ -135,7 +144,7 @@ public enum HerdrAppClient {
     /// 标题来源不可用时保留状态快照，继续使用可读的备用名称。
     public static func read(socketPath: String, coreSocketPath: String? = nil) throws -> [HerdrAgent] {
         let agents = try HerdrSnapshot.decode(readResponse(socketPath: socketPath, request: "{\"ls\":true}\n"))
-        guard agents.contains(where: { $0.machine != nil && $0.app == "codex" }),
+        guard agents.contains(where: { $0.machine?.isEmpty == false && $0.provider != nil }),
               let core = coreSocketPath ?? (socketPath == Self.socketPath() ? Self.coreSocketPath() : nil),
               let data = try? readResponse(socketPath: core,
                   request: "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"terminal.list\",\"params\":{}}\n") else { return agents }
@@ -145,13 +154,15 @@ public enum HerdrAppClient {
     public static func applyingTerminalTitles(_ data: Data, to agents: [HerdrAgent]) -> [HerdrAgent] {
         // 只取匹配终端的标题；命令参数、屏幕内容等字段不进入任务模型。
         guard let response = try? JSONDecoder().decode(CoreResponse.self, from: data), response.id == 1 else { return agents }
-        var titles: [String: String] = [:]
-        for terminal in response.result.terminals where terminal.status?.app == "codex" {
-            if let title = terminal.title { titles[terminal.address] = title }
+        var terminals: [String: CoreTerminal] = [:]
+        for terminal in response.result.terminals {
+            terminals[terminal.address] = terminal
         }
         return agents.map { agent in
             if agent.title != nil { return agent }
-            guard agent.machine != nil, agent.app == "codex", let title = titles[agent.terminal],
+            guard agent.machine?.isEmpty == false, agent.provider != nil,
+                  let terminal = terminals[agent.terminal], terminal.status?.app == agent.app,
+                  let title = terminal.title,
                   !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return agent }
             return HerdrAgent(id: agent.id, terminal: agent.terminal, app: agent.app, name: agent.name,
                 machine: agent.machine, space: agent.space, tab: agent.tab, status: agent.status, title: title)
@@ -167,12 +178,36 @@ public enum HerdrAppClient {
         let address: String
         let title: String?
         let status: CoreStatus?
+        let pid: pid_t?
     }
     private struct CoreStatus: Decodable { let app: String? }
 
-    /// 只切换已存在的远端 Codex 终端；确认 Herdr 的实际焦点后才算跳转成功。
-    public static func focus(terminal: String, socketPath: String) throws {
-        try focusTerminal(terminal, socketPath: socketPath) { $0.machine != nil && $0.app == "codex" }
+    /// 点击本地 Codex 卡片时定位会话所属的现有 Herdr 终端。
+    public static func localCodexAgent(session: String, home: URL,
+                                       socketPath: String = HerdrAppClient.socketPath(),
+                                       coreSocketPath: String = HerdrAppClient.coreSocketPath()) throws -> HerdrAgent? {
+        guard !Thread.isMainThread else { throw HerdrAppError.mainThreadIO }
+        guard UUID(uuidString: session) != nil,
+              let record = CodexOriginLookup(home: home).lookup(session), !record.origin.ignored,
+              FileManager.default.fileExists(atPath: socketPath) else { return nil }
+        let agents = try HerdrSnapshot.decode(readResponse(socketPath: socketPath, request: "{\"ls\":true}\n"))
+        guard agents.contains(where: { $0.machine?.isEmpty != false && $0.provider == .codex }) else { return nil }
+        let data = try readResponse(socketPath: coreSocketPath,
+            request: "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"terminal.list\",\"params\":{}}\n")
+        guard let response = try? JSONDecoder().decode(CoreResponse.self, from: data), response.id == 1 else {
+            throw HerdrAppError.invalidResponse
+        }
+        let pids = Dictionary(response.result.terminals.compactMap { terminal -> (String, pid_t)? in
+            guard terminal.status?.app == "codex", let pid = terminal.pid else { return nil }
+            return (terminal.address, pid)
+        }, uniquingKeysWith: { _, latest in latest })
+        return try HerdrLocalCodexRoute.agent(rollout: record.url, agents: agents, terminalPIDs: pids,
+            processes: CodexRolloutOwners.userProcesses())
+    }
+
+    /// 只切换服务类型仍匹配的远端终端；确认 Herdr 的实际焦点后才算跳转成功。
+    public static func focus(terminal: String, provider: AgentProvider = .codex, socketPath: String) throws {
+        try focusTerminal(terminal, socketPath: socketPath) { $0.machine?.isEmpty == false && $0.provider == provider }
     }
 
     /// 列表中的本地、远端 Agent 共用定位流程，并核对当前终端仍属于点击的列表项。

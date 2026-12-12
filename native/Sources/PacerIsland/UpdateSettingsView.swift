@@ -15,7 +15,7 @@ struct UpdateSettingsView: View {
                     .frame(width: 48, height: 48).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text("Codex Pacer").font(.system(size: 18, weight: .bold))
+                        Text("HerderIsland").font(.system(size: 18, weight: .bold))
                         if let version = Self.version { Text(version).font(.system(size: 18)).foregroundStyle(.secondary).monospacedDigit() }
                     }
                     .accessibilityElement(children: .combine)

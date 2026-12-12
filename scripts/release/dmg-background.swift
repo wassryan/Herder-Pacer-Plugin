@@ -20,7 +20,7 @@ for scale in [1, 2] {
         let width = (text as NSString).size(withAttributes: attributes).width
         (text as NSString).draw(at: NSPoint(x: (size.width - width) / 2, y: y), withAttributes: attributes)
     }
-    centered("Codex Pacer", y: 292, font: .systemFont(ofSize: 28, weight: .semibold),
+    centered("HerderIsland", y: 292, font: .systemFont(ofSize: 28, weight: .semibold),
              color: NSColor(calibratedWhite: 0.14, alpha: 1))
     centered("将左侧图标拖入「应用程序」", y: 255, font: .systemFont(ofSize: 16),
              color: NSColor(calibratedWhite: 0.40, alpha: 1))

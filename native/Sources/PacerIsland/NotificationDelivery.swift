@@ -23,7 +23,7 @@ final class NotificationDelivery {
         Task {
             guard [.authorized, .provisional].contains(await authorizationStatus()) else { return }
             let content = UNMutableNotificationContent()
-            content.title = "Codex Pacer"
+            content.title = "HerderIsland"
             let detail = hidden ? L10n.text("activity.hidden_local_name") : notice.detail
             content.body = L10n.text("notice.body", notice.title, detail)
             if let provider = notice.taskProvider, provider.opensApplicationForTasks {
