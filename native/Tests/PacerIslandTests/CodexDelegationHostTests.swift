@@ -216,7 +216,7 @@ final class CodexDelegationHostTests: XCTestCase {
         }
 
         ProviderModules(codexMode: .enabled, claudeMode: .disabled).save(to: defaults)
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         XCTAssertFalse(exists(config), "Turning the Claude module off turns the switch off")
     }
 
@@ -236,12 +236,12 @@ final class CodexDelegationHostTests: XCTestCase {
         for provider in [AgentProvider.codex, .claude] {
             var modules = ProviderModules.load(from: fixture.defaults)
             modules.setMode(.disabled, for: provider); modules.save(to: fixture.defaults)
-            model.applySettings(sourceChanged: false)
+            model.applySettings()
             XCTAssertFalse(exists(ClaudeCodexDelegation.configURL(home: home)))
             try await TestWait.until { !self.exists(ClaudeCodexDelegation.skillURL(home: home)) }
             XCTAssertTrue(CodexDelegationPreferences(defaults: fixture.defaults).enabled)
             modules.setMode(.enabled, for: provider); modules.save(to: fixture.defaults)
-            model.applySettings(sourceChanged: false)
+            model.applySettings()
             try await TestWait.until { model.claudeLocalSetup == .ready && self.exists(ClaudeCodexDelegation.skillURL(home: home)) }
             XCTAssertTrue(exists(ClaudeCodexDelegation.configURL(home: home)))
         }

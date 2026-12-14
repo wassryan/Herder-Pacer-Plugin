@@ -108,7 +108,7 @@ struct WelcomeView: View {
             IslandPosition.custom(saved: IslandPosition.saved(), attached: attachesNow).save()
             IslandDisplayMode.floating.save()
         }
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
     }
 
     private func modeCard(attached: Bool, title: String, detail: String) -> some View {
@@ -257,7 +257,7 @@ struct WelcomeView: View {
         return Binding(get: { claudeRing || codexRing || deepseekRing || local.contains(where: model.showsHarnessProgress) }, set: { value in
             claudeRing = value; codexRing = value; deepseekRing = value
             UserDefaults.standard.set(value ? [] : local.map(\.rawValue).sorted(), forKey: IslandModel.disabledHarnessProgressKey)
-            model.applySettings(sourceChanged: false)
+            model.applySettings()
             model.refreshProgressPresentation()
         })
     }
@@ -276,7 +276,7 @@ struct WelcomeView: View {
     private func setModule(_ provider: AgentProvider, enabled: Bool) {
         modules.setMode(enabled ? .enabled : .disabled, for: provider)
         modules.save()
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
     }
 
     private func moduleCard(_ provider: AgentProvider) -> some View {

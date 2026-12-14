@@ -121,12 +121,12 @@ final class CompactComponentDisplayTests: XCTestCase {
         model.streamStatuses = [:]; model.unavailableSSH = ["Synthetic unavailable"]
         XCTAssertTrue(CompactIslandComponent.activeWarnings(model).contains(.ssh))
         var layout = CompactIslandLayout.standard
-        layout.warnings = [.quotaDelay]; layout.save(to: defaults); model.applySettings(sourceChanged: false)
+        layout.warnings = [.quotaDelay]; layout.save(to: defaults); model.applySettings()
         XCTAssertEqual(CompactIslandComponent.activeWarnings(model), [.quotaDelay],
             "A warning turned off in Reminders stays hidden while its condition holds")
-        layout.warnings = []; layout.save(to: defaults); model.applySettings(sourceChanged: false)
+        layout.warnings = []; layout.save(to: defaults); model.applySettings()
         XCTAssertFalse(CompactIslandComponent.isVisible(.warnings, model: model))
-        CompactIslandLayout.standard.save(to: defaults); model.applySettings(sourceChanged: false)
+        CompactIslandLayout.standard.save(to: defaults); model.applySettings()
         defaults.set(false, forKey: "monitorSSH")
         XCTAssertFalse(CompactIslandComponent.activeWarnings(model).contains(.ssh))
     }

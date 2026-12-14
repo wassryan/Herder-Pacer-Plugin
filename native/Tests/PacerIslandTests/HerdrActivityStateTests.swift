@@ -347,6 +347,69 @@ final class HerdrActivityIntegrationTests: XCTestCase {
         await model.shutdown()
     }
 
+    func testClaudeModuleResetPreservesHerdrReadStateAndNextTurn() async throws {
+        let (model, defaults) = try fixture(provider: .claude)
+        let working = agent(.working, app: "claude-code")
+        let done = agent(.done, app: "claude-code")
+        model.receiveHerdrUpdate([working], connected: true)
+        model.receiveHerdrUpdate([done], connected: true)
+        XCTAssertEqual(model.pendingCompletions.count, 1)
+        model.markAllRead()
+        XCTAssertTrue(model.pendingCompletions.isEmpty)
+
+        ProviderModules(codexMode: .disabled, claudeMode: .disabled).save(to: defaults)
+        model.applySettings()
+        XCTAssertFalse(model.isModuleEnabled(.claude))
+        XCTAssertTrue(model.pendingCompletions.isEmpty)
+        model.receiveHerdrUpdate([working], connected: true)
+        model.receiveHerdrUpdate([done], connected: true)
+        XCTAssertEqual(model.pendingCompletions.count, 1)
+        defaults.set(false, forKey: "monitorSSH")
+        model.refilterEmbeddedSessions()
+        XCTAssertTrue(model.visibleActivities.isEmpty)
+        defaults.set(true, forKey: "monitorSSH")
+        model.refilterEmbeddedSessions()
+        XCTAssertEqual(model.pendingCompletions.count, 1)
+        await model.shutdown()
+    }
+
+    func testTrackedOpenRejectsLateResultsAcrossDisconnectAndReconnect() async throws {
+        for reconnect in [false, true] {
+            let (model, _) = try fixture()
+            model.receiveHerdrUpdate([agent(.working)], connected: true)
+            let done = agent(.done)
+            model.receiveHerdrUpdate([done], connected: true)
+            let card = try XCTUnwrap(model.pendingCompletions.first)
+            var finish: CheckedContinuation<ActivityOpenOutcome, Never>?
+            model.onOpenActivity = { _ in await withCheckedContinuation { finish = $0 } }
+            model.open(card)
+            let started = try await TestWait.until { finish != nil }
+            XCTAssertTrue(started)
+            model.receiveHerdrUpdate([], connected: false)
+            XCTAssertFalse(model.canOpen(card))
+            if reconnect {
+                model.receiveHerdrUpdate([done], connected: true)
+                XCTAssertTrue(model.canOpen(card))
+            }
+            finish?.resume(returning: .openedConversation)
+            let finished = try await TestWait.until { model.openingActivityIDs.isEmpty }
+            XCTAssertTrue(finished)
+            XCTAssertTrue(model.isUnreadCompletion(card))
+            XCTAssertNil(model.navigationError)
+            await model.shutdown()
+        }
+    }
+
+    func testPrivacyHidesTerminalTitleAndLocation() {
+        let value = agent(.working)
+        let visible = HerdrRowPresentation(value, hideProjects: false)
+        XCTAssertEqual(visible.title, value.displayTitle)
+        XCTAssertTrue(visible.location?.contains(value.terminal) == true)
+        let hidden = HerdrRowPresentation(value, hideProjects: true)
+        XCTAssertEqual(hidden.title, L10n.text("activity.hidden_name"))
+        XCTAssertNil(hidden.location)
+    }
+
     private func fixture(provider: AgentProvider = .codex, moduleEnabled: Bool = true, demo: Bool = true) throws -> (IslandModel, UserDefaults) {
         let domain = testDefaultsName("herdr-activity")
         let defaults = try XCTUnwrap(UserDefaults(suiteName: domain))

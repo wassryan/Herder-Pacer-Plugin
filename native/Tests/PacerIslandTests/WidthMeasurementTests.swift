@@ -109,7 +109,7 @@ final class WidthMeasurementTests: XCTestCase {
         let model = IslandModel(demo: true, defaults: defaults)
         model.updateMeasuredCompactWidth(212)
         defaults.set(false, forKey: "showAppButtons")
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         XCTAssertEqual(model.measuredCompactWidth, 212,
             "A setting that leaves the bar unchanged brings no new measurement, so the last one must stay")
         await model.shutdown()

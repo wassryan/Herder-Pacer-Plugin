@@ -66,7 +66,7 @@ public partial class App : Application
         base.OnStartup(e);
         if (!WindowsPlatformPolicy.Supports(Environment.OSVersion.Version.Major, Environment.OSVersion.Version.Build))
         {
-            MessageBox.Show(UiText.For(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh").Text("windows.platform.unsupported"), "Codex Pacer");
+            MessageBox.Show(UiText.For(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh").Text("windows.platform.unsupported"), "HerdrPulse");
             Shutdown(1); return;
         }
         if (e.Args is ["--uninstall-notifications"])
@@ -193,7 +193,7 @@ public partial class App : Application
             }
             bool sent = WindowsInstanceActivation.TryActivate(e.Args.Contains("--settings") ? InstanceAction.Settings : InstanceAction.Show, activationQa);
             if (!sent && activationQa == null)
-                MessageBox.Show(UiText.For(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh").Text("windows.instance.already_running"), "Codex Pacer", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(UiText.For(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh").Text("windows.instance.already_running"), "HerdrPulse", MessageBoxButton.OK, MessageBoxImage.Information);
             instance.Dispose(); Shutdown(sent ? 0 : 1); return;
         }
         if (activationStartupDelay > 0) await Task.Delay(activationStartupDelay);
@@ -357,7 +357,7 @@ public partial class App : Application
         menu.Items.Add(ui.Text("common.settings"), null, (_, _) => Dispatcher.Invoke(OpenSettings));
         menu.Items.Add(ui.Text("common.quit"), null, (_, _) => Dispatcher.Invoke(Quit));
         trayIcon = new System.Drawing.Icon(Path.Combine(AppContext.BaseDirectory, "Assets/Pacer.ico"), 32, 32);
-        tray = new Forms.NotifyIcon { Icon = trayIcon, Text = "Codex Pacer", ContextMenuStrip = menu, Visible = capture < 0 };
+        tray = new Forms.NotifyIcon { Icon = trayIcon, Text = "HerdrPulse", ContextMenuStrip = menu, Visible = capture < 0 };
         tray.DoubleClick += (_, _) => Dispatcher.Invoke(island.Reveal);
         island.QuitRequested += Quit;
         island.SettingsRequested += OpenSettings;

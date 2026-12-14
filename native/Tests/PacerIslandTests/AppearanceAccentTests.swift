@@ -71,11 +71,11 @@ final class AppearanceAccentTests: XCTestCase {
         let model = IslandModel(defaults: defaults,
             installation: .init(codexInstalled: true, claudeInstalled: false, deepseekInstalled: false))
         defaults.set(PacerAccent.pink.rawValue, forKey: PacerAccent.defaultsKey)
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         XCTAssertEqual(PacerAccent.current, .pink)
         XCTAssertEqual(AgentProvider.codex.tint, PacerAccent.pink.color)
         defaults.removeObject(forKey: PacerAccent.defaultsKey)
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         XCTAssertEqual(PacerAccent.current, .multicolor)
         await model.shutdown()
     }

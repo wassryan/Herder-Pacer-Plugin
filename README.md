@@ -2,17 +2,12 @@
 
 <div align="center">
 
-<p>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-title-dark.png">
-  <img src="docs/assets/readme-title-light.png" width="451" alt="Codex Pacer">
-</picture>
-</p>
+<h1>HerdrPulse</h1>
 
 <h3>The perfect companion for AI coding.</h3>
 
 No more staring at “Thinking…” or switching windows to see how far it's got.<br>
-Pacer keeps an eye on every task for you, so you stay focused and get more done.
+HerdrPulse keeps an eye on every task for you, so you stay focused and get more done.
 
 <p>
 <picture>
@@ -20,6 +15,8 @@ Pacer keeps an eye on every task for you, so you stay focused and get more done.
   <img src="docs/assets/readme-agents-light.png" width="958" alt="Works with Codex, Claude Code, DeepSeek Harness, WorkBuddy and Antigravity, with more agents coming">
 </picture>
 </p>
+
+HerdrPulse is based on [Codex Pacer](https://github.com/RyanZhangNTU/codex-pacer). The download buttons link to upstream releases. To run this version on a Mac, follow the [local build instructions](docs/development.md#build-run-and-demo).
 
 <a href="https://github.com/RyanZhangNTU/codex-pacer/releases/latest"><img src="docs/assets/download-mac.png" height="56" alt="Download for macOS"></a>
 &nbsp;
@@ -33,16 +30,16 @@ Pacer keeps an eye on every task for you, so you stay focused and get more done.
 
 [Features](#features) · [Supported agents](#supported-agents) · [Install](#install) · [User Guide](docs/guide.md) · [Community](#community) · [简体中文](README.zh-CN.md)
 
-<p><img src="docs/assets/readme-hero.png" width="100%" alt="Codex Pacer with sample data: tasks from Antigravity, Codex and Claude Code, each with a progress ring around its icon, its speed and its model, and the Claude task's two subagents listed under it"></p>
+<p><img src="docs/assets/readme-hero.png" width="100%" alt="HerdrPulse with sample data: tasks from Antigravity, Codex and Claude Code, each with a progress ring around its icon, its speed and its model, and the Claude task's two subagents listed under it"></p>
 
 </div>
 
 > [!TIP]
 > **New in 4.10: the island can hide itself when idle**, tucking into a Mac’s notch or shrinking to a thin line. **The island pops up alerts** when a task ends or needs you. [See how it works](#features).
 
-## Why Pacer
+## Why HerdrPulse
 
-| Without Pacer | With Pacer |
+| Without HerdrPulse | With HerdrPulse |
 | --- | --- |
 | You stare at *Thinking…* and guess how long is left. | The ring is at 56%. Go do something else. |
 | You switch back and find it has waited ten minutes for your approval. | The island turns amber. One click takes you back. |
@@ -97,24 +94,30 @@ Tasks on this computer, on your SSH hosts, in WSL and in Claude's cloud Projects
 
 <sub>¹ On Windows.</sub>
 
-**More agents are on the way.** Want one sooner? [Tell us](https://github.com/RyanZhangNTU/codex-pacer/issues/new?template=feature_request.yml).
-
 <details>
 <summary><b>First-time setup for each agent</b></summary>
 <br>
 
-The welcome guide walks you through these when you first open Pacer.
+The welcome guide walks you through these when you first open HerdrPulse.
 
 | | Once |
 | --- | --- |
-| **Codex** | Allow Pacer's hooks in Codex. Quota needs nothing else. |
-| **Claude Code** | Restart running sessions once. Sign in to Claude in Pacer's window to see quota. |
-| **DeepSeek Harness** | Sign in to the DeepSeek platform in Pacer's window, or paste an API key, to see the balance. |
-| **WorkBuddy** | Trust Pacer's progress tool in WorkBuddy; Pacer shows each click. Sign in to see credits. |
-| **Antigravity** | Allow Pacer’s progress tool in Antigravity to see task progress. |
-| **SSH hosts** | SSH without a password prompt, and Python 3 on the host. |
+| **Codex** | In Codex, approve the hooks listed under **Codex Pacer**. Quota needs nothing else. |
+| **Claude Code** | Enable the Claude module and restart running sessions once to see local tasks. Sign in to Claude in HerdrPulse's window to see quota. |
+| **DeepSeek Harness** | Sign in to the DeepSeek platform in HerdrPulse's window, or paste an API key, to see the balance. |
+| **WorkBuddy** | Trust HerdrPulse's progress tool in WorkBuddy; HerdrPulse shows each click. Sign in to see credits. |
+| **Antigravity** | Allow HerdrPulse’s progress tool in Antigravity to see task progress. |
+| **SSH hosts** | Use SSH without a password prompt and install Python 3 on the host. In **Remote**, you can turn monitoring on or off for each host. HerdrPulse remembers your choices. |
 
 </details>
+
+### Using Herdr on Mac
+
+Open Herdr and turn on **Remote → Monitor Tasks on SSH Hosts** in HerdrPulse. The island shows remote tasks that are working or waiting for input. Keep the Codex module on for Codex tasks.
+
+You can follow remote Claude Code tasks through Herdr without signing in to Claude in HerdrPulse. Turning off the Claude module removes HerdrPulse's local Claude Code hooks. Remote Claude tasks in Herdr stay visible and keep their read status.
+
+Click a task to return to its terminal. If the switch fails or Herdr disconnects during the switch, the completed card stays in the list. The **Herdr** section also lets you open local and idle terminals. For screen sharing, turn on **General → Hide Project Names** to hide terminal titles, hosts, workspaces, tabs and terminal addresses in that section.
 
 ## How much is left, and how fast it's going
 
@@ -146,9 +149,9 @@ Keep it at the top center of the screen, or drag it anywhere and let it snap to 
 
 <a href="https://github.com/RyanZhangNTU/codex-pacer/releases/latest"><img src="docs/assets/download-mac.png" height="48" alt="Download for macOS"></a>
 
-Open the DMG and drag **Codex Pacer** into **Applications**.
+Open **HerdrPulse.app** from your local build. The upstream DMG contains **Codex Pacer**.
 
-<sub>macOS 14 or later, Apple silicon or Intel. Notarized by Apple.</sub>
+<sub>macOS 14 or later, Apple silicon or Intel. Upstream releases are notarized by Apple.</sub>
 
 </td>
 <td width="50%" valign="top">
@@ -166,20 +169,15 @@ Run the `x64` installer, or `arm64` on an ARM PC. No administrator rights needed
 > [!NOTE]
 > The Windows installer isn't code signed yet. If SmartScreen appears, choose **More info → Run anyway**.
 
-On first launch, a short guide helps you pick a layout and the agents to follow. Pacer then keeps itself up to date. You need at least one of Codex, Claude Code, DeepSeek Harness, WorkBuddy or Antigravity, installed and signed in. Liquid Glass needs macOS 26 or Windows 11 22H2.
+On first launch, a short guide helps you pick a layout and the agents to follow. The update feed still points to upstream Codex Pacer releases. To keep using HerdrPulse, build updates from this repository. You need at least one of Codex, Claude Code, DeepSeek Harness, WorkBuddy or Antigravity, installed and signed in. Liquid Glass needs macOS 26 or Windows 11 22H2.
 
 <a id="community"></a>
 
-## Community
-
-- **Bugs and ideas:** [open an issue](https://github.com/RyanZhangNTU/codex-pacer/issues/new/choose).
-- **QQ group (Chinese):** [1131553244](https://qm.qq.com/q/5AieQJsCWY)
-
 ## Privacy
 
-- **No account, no analytics.** Pacer reads the logs your agents already write and keeps only what the island shows: task titles, stages, timing and token counts. It never keeps your prompts or replies.
-- **Your sign-ins stay in Pacer.** Claude, DeepSeek and WorkBuddy sign in inside Pacer's own window. Pacer never reads other apps' passwords or browser cookies.
-- **Nothing left behind.** Anything Pacer adds to your agents' settings is removed when you turn that feature off. **Hide Project Names** keeps task titles off screen when you share it.
+- **No account, no analytics.** HerdrPulse reads the logs your agents already write and keeps only what the island shows: task titles, stages, timing and token counts. It never keeps your prompts or replies.
+- **Your sign-ins stay in HerdrPulse.** Claude, DeepSeek and WorkBuddy sign in inside HerdrPulse's own window. HerdrPulse never reads other apps' passwords or browser cookies.
+- **Nothing left behind.** Anything HerdrPulse adds to your agents' settings is removed when you turn that feature off. **Hide Project Names** keeps task titles off screen when you share it.
 
 ## Star history
 
@@ -199,7 +197,7 @@ To build from source or send a pull request, start with [CONTRIBUTING.md](CONTRI
 <div align="center">
 <br>
 
-<sub>[MIT](LICENSE). Codex Pacer is an independent project and is not affiliated with OpenAI, Anthropic, DeepSeek or Tencent.<br>Codex, Claude, DeepSeek and WorkBuddy are trademarks of their respective owners. Codex Pacer includes the decompression part of [Zstandard](https://github.com/facebook/zstd) (BSD license).</sub>
+<sub>[MIT](LICENSE). HerdrPulse is an independent project and is not affiliated with OpenAI, Anthropic, DeepSeek or Tencent.<br>Codex, Claude, DeepSeek and WorkBuddy are trademarks of their respective owners. HerdrPulse includes the decompression part of [Zstandard](https://github.com/facebook/zstd) (BSD license).</sub>
 
 <sub>[Back to top ↑](#readme-top)</sub>
 

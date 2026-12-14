@@ -22,6 +22,38 @@ final class ActivityApplicationStateTests: XCTestCase {
               kind: kind, detectedAt: now, provider: task.provider)
     }
 
+    func testTerminalSnapshotSurvivesProviderResetWithoutReplayingNotices() {
+        var state = ActivityApplicationState()
+        var terminal = SessionActivity(id: "opaque-terminal", sourceHostID: "remote", provider: .claude, source: .terminal)
+        terminal.applyObservedTurn(.finished, id: "first", started: now.addingTimeInterval(-1), at: now, live: true)
+        state.terminalActivities = [terminal]
+        state.claudeActivities = [DemoScenario.claudeTask(stage: .thinking, at: now)]
+        let first = state.reconcile(at: now, retention: 300, visibility: visible)
+        XCTAssertEqual(first.activities.count, 2)
+        XCTAssertEqual(first.notices.map(\.kind), [.completed])
+
+        state.removeHarness(.claude)
+        let reset = state.reconcile(at: now, retention: 300, visibility: visible)
+        XCTAssertEqual(reset.activities.map(\.id), [terminal.id])
+        XCTAssertTrue(reset.notices.isEmpty)
+        XCTAssertTrue(state.markAllRead(at: now))
+        state.removeHarness(.claude)
+        XCTAssertTrue(state.reconcile(at: now, retention: 300, visibility: visible).activities.isEmpty)
+    }
+
+    func testIndependentCodexInputsDoNotEraseEachOther() {
+        var state = ActivityApplicationState()
+        let remote = task(1, host: "remote"), durable = task(2, host: "durable")
+        state.remoteActivities = [remote]
+        state.durableActivities = [durable]
+        let both = state.reconcile(at: now, retention: 300, visibility: visible)
+        XCTAssertEqual(Set(both.activities.map(\.id)), [remote.id, durable.id])
+        state.remoteActivities = []
+        XCTAssertEqual(state.reconcile(at: now, retention: 300, visibility: visible).activities.map(\.id), [durable.id])
+        state.durableActivities = []
+        XCTAssertTrue(state.reconcile(at: now, retention: 300, visibility: visible).activities.isEmpty)
+    }
+
     func testDemoModuleFilteringDoesNotChangeObservedInputRules() {
         let codex = task(), claude = DemoScenario.claudeTask(stage: .thinking, at: now)
         let deepseek = DemoScenario.deepseekTask(stage: .thinking, at: now)

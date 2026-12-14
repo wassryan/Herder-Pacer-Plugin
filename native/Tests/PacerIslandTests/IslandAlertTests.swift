@@ -179,16 +179,16 @@ final class IslandAlertTests: XCTestCase {
         model.observeAttentionRequests([request(1)])
         let shown = try XCTUnwrap(model.alert)
         XCTAssertNotEqual(shown.latest.name, L10n.text("activity.hidden_name"))
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         XCTAssertNotNil(model.alert, "Other settings leave the alert up")
 
         model.defaults.set(true, forKey: "hideProjects")
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         XCTAssertNil(model.alert, "The project name leaves the screen at once, as on Windows")
 
         model.observeAttentionRequests([request(1), request(2)])
         XCTAssertEqual(try XCTUnwrap(model.alert).latest.name, L10n.text("activity.hidden_name"))
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         XCTAssertNotNil(model.alert, "An alert that already hides its name stays")
         await model.shutdown()
     }

@@ -72,7 +72,7 @@ internal class ProviderBrowserPage : IDisposable
         {
             if (e.Request.Uri == blank.AbsoluteUri && e.ResourceContext == CoreWebView2WebResourceContext.Document && e.Request.Method == "GET")
             {
-                e.Response = Core.Environment.CreateWebResourceResponse(new MemoryStream(Encoding.UTF8.GetBytes("<!doctype html><title>Pacer</title>")),
+                e.Response = Core.Environment.CreateWebResourceResponse(new MemoryStream(Encoding.UTF8.GetBytes("<!doctype html><title>HerdrPulse</title>")),
                     200, "OK", "Content-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nContent-Security-Policy: default-src 'none'; connect-src " + provider.Origin.GetLeftPart(UriPartial.Authority));
             }
             else if (!provider.IsReaderRequest(e.Request.Uri, e.Request.Method))

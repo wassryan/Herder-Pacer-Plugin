@@ -30,7 +30,7 @@ final class QuotaCoordinationIslandTests: XCTestCase {
             made += 1
             return ClaudeCloudProjectMonitor(cookieProvider: { nil })
         }
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         XCTAssertEqual(made, 1)
         model.retryClaudeWebConnection(organizationID: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa")
         XCTAssertEqual(made, 2, "The old Cloud source is revoked synchronously on organization selection")

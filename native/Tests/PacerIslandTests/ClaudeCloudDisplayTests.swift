@@ -136,7 +136,7 @@ final class ClaudeCloudDisplayTests: XCTestCase {
         XCTAssertEqual(model.pendingCompletions.count, 1)
 
         fixture.defaults.set(false, forKey: IslandModel.showsClaudeCloudProjectsKey)
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         model.receiveClaudeUpdate([], statuses: [:], requests: [])
         XCTAssertFalse(model.visibleActivities.contains { $0.claudeCloud != nil })
         XCTAssertTrue(model.pendingCompletions.isEmpty)
@@ -151,7 +151,7 @@ final class ClaudeCloudDisplayTests: XCTestCase {
         XCTAssertTrue(model.visibleActivities.isEmpty)
 
         fixture.defaults.set(true, forKey: IslandModel.showsClaudeCloudProjectsKey)
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         var replay = ClaudeCloudProjectState()
         replay.apply(ClaudeCloudSnapshot(projects: [project], threads: [project.id: [thread(.resolved, unread: true, reply: ended)]]), at: Date())
         model.receiveClaudeUpdate(replay.activities, statuses: [:], requests: [])
@@ -275,20 +275,20 @@ final class ClaudeCloudDisplayTests: XCTestCase {
 
     func testTheSwitchStartsAndStopsTheMonitorAndADefaultModelNeverStartsOne() async throws {
         let fixture = try fixture(), model = fixture.model
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         var made = 0
         model.makeClaudeCloudMonitor = {
             made += 1
             return ClaudeCloudProjectMonitor(cookieProvider: { nil })
         }
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         XCTAssertEqual(made, 1)
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         XCTAssertEqual(made, 1, "a running monitor is kept")
         fixture.defaults.set(false, forKey: IslandModel.showsClaudeCloudProjectsKey)
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         fixture.defaults.set(true, forKey: IslandModel.showsClaudeCloudProjectsKey)
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         XCTAssertEqual(made, 2, "turning it off forgets what it followed")
         await model.shutdown()
     }

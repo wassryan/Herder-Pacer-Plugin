@@ -304,7 +304,7 @@ import WebKit
                     if !Task.isCancelled { self?.finish(nil) }
                 }
                 let csp = "default-src 'none'; connect-src https://" + (origin.host ?? "")
-                browser.loadHTMLString("<!doctype html><meta http-equiv='Content-Security-Policy' content=\"\(csp)\"><title>Pacer</title>", baseURL: origin)
+                browser.loadHTMLString("<!doctype html><meta http-equiv='Content-Security-Policy' content=\"\(csp)\"><title>HerdrPulse</title>", baseURL: origin)
             }
         } onCancel: {
             Task { @MainActor [weak self] in self?.finish(nil) }

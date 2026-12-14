@@ -80,6 +80,9 @@ public struct SubagentDisplay: Equatable, Sendable {
 }
 
 public struct SessionActivity: Equatable, Sendable, Identifiable {
+    /// 来源决定谁能重置任务。同一种服务可以同时有常规会话和独立终端。
+    public enum Source: Sendable { case provider, terminal }
+    public let source: Source
     public private(set) var id: String
     public let provider: AgentProvider
     public let sourceHost: String?
@@ -556,7 +559,8 @@ public struct SessionActivity: Equatable, Sendable, Identifiable {
     }
 
     public init(id: String, project: String = L10n.text("activity.local_task"), sourceHost: String? = nil, sourceHostID: String? = nil, phaseAwareRate: Bool = false,
-                provider: AgentProvider = .codex, sessionID: String? = nil, inferSessionID: Bool = true) {
+                provider: AgentProvider = .codex, sessionID: String? = nil, inferSessionID: Bool = true, source: Source = .provider) {
+        self.source = source
         self.id = id
         self.provider = provider
         self.phaseAwareRate = phaseAwareRate
@@ -565,9 +569,9 @@ public struct SessionActivity: Equatable, Sendable, Identifiable {
         self.project = project
         // Canonical host IDs may contain dots (SSH aliases/IP addresses). Do
         // not strip a supposed file extension before checking their UUID tail.
-        // 只有终端等外部标识的来源可关闭推断，避免把标识尾段当作会话 ID。
+        // 终端地址的尾段可能碰巧符合会话 ID 格式。
         if let sessionID { threadID = provider.validatedSessionID(sessionID) }
-        else if inferSessionID { threadID = provider.sessionID(in: id) }
+        else if source == .provider, inferSessionID { threadID = provider.sessionID(in: id) }
     }
 
     /// A session store can establish activity without identifying a turn.
@@ -792,32 +796,25 @@ public struct SessionActivity: Equatable, Sendable, Identifiable {
     /// Report ordering is independent of lifecycle, including a result read
     /// after newer work from a different collector.
     private mutating func consumeCodexReport(_ outer: String?, _ payload: [String: Any], timestamp: Any?) -> Bool {
-        let kind = payload["type"] as? String
-        let call = outer == "response_item" && kind == "function_call" && CodexProgressEvidence.matches(
-            name: payload["name"] as? String, namespace: payload["namespace"] as? String)
-        let id = CodexProgressEvidence.identifier(payload["call_id"])
-        let output = outer == "response_item" && kind == "function_call_output" &&
-            (id.flatMap { codexSteps.reports[$0] } != nil || CodexProgressEvidence.isAcknowledgment(payload["output"]))
-        let item = outer == "event_msg" && kind == "item_completed" ? payload["item"] as? [String: Any] : nil
-        let reportItem = item.map(CodexProgressEvidence.isReportItem) == true
-        guard call || output || reportItem || ["pacer_progress", "pacer_progress_call", "pacer_progress_result"].contains(kind ?? "") else { return false }
+        guard let report = CodexProgressEvidence.logReport(outer: outer, payload: payload, pending: codexSteps.reports) else { return false }
         guard acceptsLogAttention, let turnID, phase != .unknown,
               let text = timestamp as? String, let stamp = Self.parseDate(text), stamp >= (turnStartedAt ?? .distantPast) else { return true }
         let explicitTurn = payload["turn_id"] ?? (payload["internal_chat_message_metadata_passthrough"] as? [String: Any])?["turn_id"]
         if let explicitTurn, CodexProgressEvidence.identifier(explicitTurn) != turnID { return true }
         if let thread = payload["thread_id"] as? String, thread.lowercased() != threadID { return true }
-        if parentThreadID != nil, !isCodexReviewRun, !reportItem, kind != "pacer_progress", !ownsRolloutSegment { return true }
-        if reportItem || kind == "pacer_progress" {
+        // 子代理继承的日志可能属于父任务，分开的调用和回执只认自己的日志段。
+        let ownsCalls = parentThreadID == nil || isCodexReviewRun || ownsRolloutSegment
+        switch report {
+        case .completed(let percent):
             guard payload["turn_id"] as? String == turnID, (payload["thread_id"] as? String)?.lowercased() == threadID else { return true }
-            let percent = item.flatMap(CodexProgressEvidence.itemPercent) ?? (kind == "pacer_progress" ? CodexProgressEvidence.integer(payload["percent"]) : nil)
             acceptCodexProgress(percent, turn: turnID, at: stamp)
-        } else if let id, call || kind == "pacer_progress_call" {
-            guard [.running, .waitingForInput].contains(phase), codexSteps.reports.count < 64,
-                  let percent = call ? CodexProgressEvidence.percent(payload["arguments"]) : CodexProgressEvidence.integer(payload["percent"]) else { return true }
+        case .call(let id, let percent):
+            guard ownsCalls, [.running, .waitingForInput].contains(phase), codexSteps.reports.count < 64 else { return true }
             if codexSteps.reports[id] == nil { codexSteps.reports[id] = .init(percent: percent, at: stamp) }
-        } else if let id, let report = codexSteps.reports.removeValue(forKey: id), stamp >= report.at,
-                  (kind == "pacer_progress_result" && payload["accepted"] as? Bool == true) || CodexProgressEvidence.isAcknowledgment(payload["output"]) {
-            acceptCodexProgress(report.percent, turn: turnID, at: stamp)
+        case .result(let id, let accepted):
+            guard ownsCalls, let pending = codexSteps.reports.removeValue(forKey: id), stamp >= pending.at, accepted else { return true }
+            acceptCodexProgress(pending.percent, turn: turnID, at: stamp)
+        case .invalid: break
         }
         return true
     }

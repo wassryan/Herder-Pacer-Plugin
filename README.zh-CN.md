@@ -2,17 +2,12 @@
 
 <div align="center">
 
-<p>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-title-dark.png">
-  <img src="docs/assets/readme-title-light.png" width="451" alt="Codex Pacer">
-</picture>
-</p>
+<h1>HerdrPulse</h1>
 
 <h3>AI Coding 的最佳伴侣</h3>
 
 不用再盯着 Thinking，也不用反复切换窗口看它做到哪了。<br>
-Pacer 替你盯着每个任务的进度，你不再分心，效率自然更高。
+HerdrPulse 替你盯着每个任务的进度，你不再分心，效率自然更高。
 
 <p>
 <picture>
@@ -20,6 +15,8 @@ Pacer 替你盯着每个任务的进度，你不再分心，效率自然更高�
   <img src="docs/assets/readme-agents-light.zh-CN.png" width="963" alt="支持 Codex、Claude Code、DeepSeek Harness、WorkBuddy 和 Antigravity，更多工具即将支持">
 </picture>
 </p>
+
+HerdrPulse 基于 [Codex Pacer](https://github.com/RyanZhangNTU/codex-pacer) 开发。下方下载链接指向上游发行版。要在 Mac 上运行本仓库的版本，请参阅[本地构建说明](docs/development.md#build-run-and-demo)。
 
 <a href="https://github.com/RyanZhangNTU/codex-pacer/releases/latest"><img src="docs/assets/download-mac.zh-CN.png" height="56" alt="免费下载 macOS 版"></a>
 &nbsp;
@@ -33,14 +30,14 @@ Pacer 替你盯着每个任务的进度，你不再分心，效率自然更高�
 
 [功能](#features) · [支持的工具](#supported-agents) · [安装](#install) · [使用指南](docs/guide.zh-CN.md) · [交流群](#community) · [English](README.md)
 
-<p><img src="docs/assets/readme-hero.zh-CN.png" width="100%" alt="Codex Pacer（演示数据）：Antigravity、Codex 和 Claude Code 的任务，图标外各有一圈进度圆环，旁边是速度和模型；Claude 任务下方列出它的两个子代理"></p>
+<p><img src="docs/assets/readme-hero.zh-CN.png" width="100%" alt="HerdrPulse（演示数据）：Antigravity、Codex 和 Claude Code 的任务，图标外各有一圈进度圆环，旁边是速度和模型；Claude 任务下方列出它的两个子代理"></p>
 
 </div>
 
 > [!TIP]
 > **4.10 新功能：灵动岛空闲时可以自动隐藏**，藏进 Mac 的刘海或缩成一条细线。**灵动岛会自动弹出提醒**，任务结束或需要你时短暂显示它的状态。[看看怎么用](#features)
 
-## 为什么用 Pacer
+## 为什么用 HerdrPulse
 
 | 以前 | 现在 |
 | --- | --- |
@@ -97,24 +94,30 @@ Codex、Claude Code、DeepSeek Harness、WorkBuddy 和 Antigravity 会报告你�
 
 <sub>¹ Windows 上。</sub>
 
-**更多工具正在适配中。** 想先用上哪一个？[告诉我们](https://github.com/RyanZhangNTU/codex-pacer/issues/new?template=feature_request.yml)。
-
 <details>
 <summary><b>各家第一次怎么设置</b></summary>
 <br>
 
-第一次打开 Pacer 时，欢迎引导会带你完成这些。
+第一次打开 HerdrPulse 时，欢迎引导会带你完成这些。
 
 | | 只需一次 |
 | --- | --- |
-| **Codex** | 在 Codex 里允许 Pacer 的 hooks。额度不需要额外设置。 |
-| **Claude Code** | 把正在运行的会话重启一次。在 Pacer 窗口里登录 Claude 才能看额度。 |
-| **DeepSeek Harness** | 在 Pacer 窗口里登录 DeepSeek 开放平台，或填入 API key，才能看余额。 |
-| **WorkBuddy** | 在 WorkBuddy 里信任 Pacer 的进度工具，Pacer 会一步步告诉你点哪里。登录后能看积分。 |
-| **Antigravity** | 在 Antigravity 中允许 Pacer 的进度工具，即可显示任务进度。 |
-| **SSH 主机** | 能免密码连接，且主机上装有 Python 3。 |
+| **Codex** | 在 Codex 里允许名为 **Codex Pacer** 的插件运行 hooks。额度不需要额外设置。 |
+| **Claude Code** | 开启 Claude 模块，把正在运行的会话重启一次，就能看到本机任务。要查看额度，请在 HerdrPulse 窗口里登录 Claude。 |
+| **DeepSeek Harness** | 在 HerdrPulse 窗口里登录 DeepSeek 开放平台，或填入 API key，才能看余额。 |
+| **WorkBuddy** | 在 WorkBuddy 里信任 HerdrPulse 的进度工具，HerdrPulse 会一步步告诉你点哪里。登录后能看积分。 |
+| **Antigravity** | 在 Antigravity 中允许 HerdrPulse 的进度工具，即可显示任务进度。 |
+| **SSH 主机** | 需要免密码连接，主机上需安装 Python 3。在「远程」页可以单独开关每台主机的监测，HerdrPulse 会记住选择。 |
 
 </details>
+
+### 在 Mac 上使用 Herdr
+
+打开 Herdr，在 HerdrPulse 的**远程**设置里开启**监测 SSH 主机上的任务**，灵动岛就会显示 Herdr 中正在运行或等待输入的远端任务。查看远端 Codex 任务需要开启 Codex 模块。
+
+通过 Herdr 查看远端 Claude Code 任务，无需在 HerdrPulse 里登录 Claude。关闭 Claude 模块时，HerdrPulse 会移除它添加到本机 Claude Code 的 hooks。Herdr 中的远端 Claude 任务仍会显示，已读状态也会保留。
+
+点击任务可切回对应终端。跳转失败或中途断连时，完成卡会保留。展开面板下方的 **Herdr** 列表还可以打开本地和空闲终端。共享屏幕前，开启**通用 → 隐藏项目名称**，列表就会隐藏终端标题、主机、工作区、标签页和终端地址。
 
 ## 额度还剩多少，用得快不快
 
@@ -146,9 +149,9 @@ Codex 和 Claude 一个圆环同时看 5 小时和每周额度，刻度告诉你
 
 <a href="https://github.com/RyanZhangNTU/codex-pacer/releases/latest"><img src="docs/assets/download-mac.zh-CN.png" height="48" alt="免费下载 macOS 版"></a>
 
-打开 DMG，把 **Codex Pacer** 拖入“应用程序”。
+本地构建后，打开构建结果中的 **HerdrPulse.app**。上游 DMG 中的应用名为 **Codex Pacer**。
 
-<sub>macOS 14 及以上，Apple 芯片或 Intel。已通过 Apple 公证。</sub>
+<sub>macOS 14 及以上，Apple 芯片或 Intel。上游发行版已通过 Apple 公证。</sub>
 
 </td>
 <td width="50%" valign="top">
@@ -166,34 +169,15 @@ Codex 和 Claude 一个圆环同时看 5 小时和每周额度，刻度告诉你
 > [!NOTE]
 > Windows 安装包暂未做代码签名。如果出现 SmartScreen 提示，点**更多信息 → 仍要运行**。
 
-首次打开时，简短的引导会帮你选择摆放方式和要追踪的工具，之后 Pacer 会自动更新。需要已安装并登录 Codex、Claude Code、DeepSeek Harness、WorkBuddy 或 Antigravity 中的至少一个。液态玻璃需要 macOS 26 或 Windows 11 22H2。
+首次打开时，简短的引导会帮你选择摆放方式和要追踪的工具。应用内更新仍指向上游 Codex Pacer 发行版。要继续使用 HerdrPulse，请从本仓库构建新版本。需要已安装并登录 Codex、Claude Code、DeepSeek Harness、WorkBuddy 或 Antigravity 中的至少一个。液态玻璃需要 macOS 26 或 Windows 11 22H2。
 
 <a id="community"></a>
 
-## 交流群
-
-<table>
-<tr>
-<td width="200" align="center">
-<img src="native/Sources/PacerCore/Resources/support-qq-group.png" width="180" alt="QQ 群二维码">
-</td>
-<td valign="middle">
-
-**QQ 群：[1131553244](https://qm.qq.com/q/5AieQJsCWY)**
-
-用 QQ 扫码，或搜索群号加入。使用问题、新功能想法都可以在群里聊。
-
-问题和建议也欢迎在 [Issues](https://github.com/RyanZhangNTU/codex-pacer/issues/new/choose) 中反馈。
-
-</td>
-</tr>
-</table>
-
 ## 隐私
 
-- **没有账号，不做统计上报。** Pacer 读取代理本来就会写下的日志，只保留灵动岛要显示的内容：任务标题、阶段、时间和 token 数，从不保存你的提示词或回复。
-- **登录只在 Pacer 里。** Claude、DeepSeek 和 WorkBuddy 在 Pacer 自己的窗口里登录。Pacer 不读取其他应用的密码或浏览器 Cookie。
-- **不留痕迹。** Pacer 添加到代理设置里的内容，关闭对应功能时会一并移除。共享屏幕时，“隐藏项目名称”会把任务标题从屏幕上隐去。
+- **没有账号，不做统计上报。** HerdrPulse 读取代理本来就会写下的日志，只保留灵动岛要显示的内容：任务标题、阶段、时间和 token 数，从不保存你的提示词或回复。
+- **登录只在 HerdrPulse 里。** Claude、DeepSeek 和 WorkBuddy 在 HerdrPulse 自己的窗口里登录。HerdrPulse 不读取其他应用的密码或浏览器 Cookie。
+- **不留痕迹。** HerdrPulse 添加到代理设置里的内容，关闭对应功能时会一并移除。共享屏幕时，“隐藏项目名称”会把任务标题从屏幕上隐去。
 
 ## Star 趋势
 
@@ -213,7 +197,7 @@ Codex 和 Claude 一个圆环同时看 5 小时和每周额度，刻度告诉你
 <div align="center">
 <br>
 
-<sub>[MIT](LICENSE)。Codex Pacer 是独立项目，与 OpenAI、Anthropic、DeepSeek 和腾讯无关。<br>Codex、Claude、DeepSeek 和 WorkBuddy 是其各自所有者的商标。Codex Pacer 包含 [Zstandard](https://github.com/facebook/zstd) 的解压部分（BSD 许可）。</sub>
+<sub>[MIT](LICENSE)。HerdrPulse 是独立项目，与 OpenAI、Anthropic、DeepSeek 和腾讯无关。<br>Codex、Claude、DeepSeek 和 WorkBuddy 是其各自所有者的商标。HerdrPulse 包含 [Zstandard](https://github.com/facebook/zstd) 的解压部分（BSD 许可）。</sub>
 
 <sub>[回到顶部 ↑](#readme-top)</sub>
 

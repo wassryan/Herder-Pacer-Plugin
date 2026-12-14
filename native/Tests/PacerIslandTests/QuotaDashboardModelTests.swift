@@ -45,7 +45,7 @@ final class QuotaDashboardModelTests: XCTestCase {
         defaults.set("5h", forKey: "quotaWindowID")
         for style in [ExpandedQuotaStyle.classic, .split, .classic] {
             style.save(to: defaults)
-            model.applySettings(sourceChanged: false)
+            model.applySettings()
             XCTAssertEqual(model.expandedQuotaStyle, style)
             XCTAssertEqual(ExpandedQuotaStyle.load(from: defaults), style, "The next launch keeps the saved choice")
             XCTAssertEqual(model.providerQuota(.codex), sample)
@@ -170,7 +170,7 @@ final class QuotaDashboardModelTests: XCTestCase {
         publish(snapshot([bucket("codex", (0..<12).map { window("codex/\($0)", minutes: 480) })]), for: .codex, to: model)
         XCTAssertEqual(model.panelContentHeight, before, "Details moved to Settings cannot enlarge the two-ring dashboard fallback")
         ProviderModules(codexMode: .enabled, claudeMode: .disabled).save(to: defaults)
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         XCTAssertGreaterThan(model.panelContentHeight, before, "The Codex-only legacy exception reserves room for its actual bars")
         XCTAssertLessThanOrEqual(model.panelContentHeight, 640, "Many legacy service windows remain bounded by the existing panel limit")
         model.updateMeasuredContentHeight(511.2)

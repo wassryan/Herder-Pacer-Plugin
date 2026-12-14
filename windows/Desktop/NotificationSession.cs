@@ -106,7 +106,7 @@ internal sealed class NotificationSession : IDisposable
                 string body = preferences.Current.HideProjects ? notice.PrivateBody ?? notice.Title : notice.Body ?? notice.Title + " · " + notice.Detail;
                 var actions = (notice.Actions ?? []).Where(value => SupportedAction(value.Kind)).ToArray();
                 var defaultAction = notice.DefaultAction is { } main && (main.Kind == "showIsland" || SupportedAction(main.Kind)) ? main : null;
-                if (!system.Deliver(new(notice.Id, "Codex Pacer", body, actions, defaultAction)))
+                if (!system.Deliver(new(notice.Id, "HerdrPulse", body, actions, defaultAction)))
                 {
                     // A transient SDK failure must not disable all later
                     // notices. The adapter checks the OS setting every time.
