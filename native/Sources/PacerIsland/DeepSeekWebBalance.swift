@@ -107,7 +107,7 @@ final class DeepSeekWebBalanceReader: NSObject, WKNavigationDelegate {
                 try? await Task.sleep(for: .seconds(ProviderQuotaRefreshPolicy.replyTimeout))
                 if !Task.isCancelled { self?.finishReply(.failure(DeepSeekBalanceError.timedOut)) }
             }
-            view.loadHTMLString("<!doctype html><title>Pacer</title>", baseURL: DeepSeekWebSessionStore.origin)
+            view.loadHTMLString("<!doctype html><title>HerdrPulse</title>", baseURL: DeepSeekWebSessionStore.origin)
         }
     }
 

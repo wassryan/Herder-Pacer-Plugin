@@ -4,9 +4,15 @@ import PacerMacSupport
 
 /// Herdr 已在本机汇总远端终端的状态，不需要另建 SSH 连接或读取终端正文。
 struct HerdrActivityState {
+    struct Route: Equatable {
+        let terminal: String
+        // 重连或同地址重新创建终端后，旧跳转结果不能确认新连接中的任务。
+        let binding = UUID()
+    }
+
     private struct Entry {
         var activity: SessionActivity
-        let terminal: String
+        var route: Route
         var status: HerdrAgent.Status
         var turn = 0
         var started: Date
@@ -17,10 +23,14 @@ struct HerdrActivityState {
     var activities: [SessionActivity] { entries.values.map(\.activity).sorted { $0.id < $1.id } }
 
     func terminal(for activity: SessionActivity) -> String? {
-        guard connected else { return nil }
+        route(for: activity)?.terminal
+    }
+
+    func route(for activity: SessionActivity) -> Route? {
+        guard connected, activity.source == .terminal else { return nil }
         return entries.values.first {
             $0.activity.id == activity.id && $0.activity.sourceHostID == activity.sourceHostID && $0.activity.provider == activity.provider
-        }?.terminal
+        }?.route
     }
 
     mutating func update(_ agents: [HerdrAgent], connected: Bool, at now: Date) {
@@ -38,6 +48,7 @@ struct HerdrActivityState {
             // 同一终端改跑另一种服务时，不能沿用之前的任务及轮次。
             if entries[agent.id]?.activity.provider != agent.provider { entries.removeValue(forKey: agent.id) }
             guard var entry = entries[agent.id] ?? makeEntry(agent, at: now) else { continue }
+            if !previouslyConnected { entry.route = Route(terminal: agent.terminal) }
             let wasActive = [.working, .blocked].contains(entry.status)
             if [.working, .blocked].contains(agent.status), !wasActive {
                 entry.turn += 1
@@ -69,9 +80,9 @@ struct HerdrActivityState {
         let session = provider == .codex ? agent.id : "claude:" + agent.id
         // Herdr 没有提供服务端会话 ID，不能从终端标识推断，否则多个 Claude 任务会合并。
         var activity = SessionActivity(id: "herdr:" + session + ":terminal", project: agent.space,
-            sourceHost: machine, sourceHostID: "herdr:" + machine, provider: provider, inferSessionID: false)
+            sourceHost: machine, sourceHostID: "herdr:" + machine, provider: provider, source: .terminal)
         if provider == .codex { activity.setCodexOrigin(.init(embedded: true, ignored: false)) }
         else { activity.setClaudeLaunch(embedded: true) }
-        return Entry(activity: activity, terminal: agent.terminal, status: agent.status, started: now)
+        return Entry(activity: activity, route: Route(terminal: agent.terminal), status: agent.status, started: now)
     }
 }

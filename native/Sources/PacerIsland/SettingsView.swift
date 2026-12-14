@@ -583,7 +583,7 @@ struct SettingsView: View {
         guard stored[provider.rawValue] != harnessHomes[provider.rawValue] else { return }
         stored[provider.rawValue] = harnessHomes[provider.rawValue]
         UserDefaults.standard.set(stored, forKey: IslandModel.harnessHomesKey)
-        model.applySettings(sourceChanged: true)
+        model.applySettings()
     }
 
     private func moduleMode(_ provider: AgentProvider) -> ProviderModuleMode { modules.mode(for: provider) }
@@ -692,7 +692,7 @@ struct SettingsView: View {
             let value = quotaRings[slot.rawValue]
             if value.isEmpty { defaults.removeObject(forKey: slot.defaultsKey) } else { defaults.set(value, forKey: slot.defaultsKey) }
         }
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
     }
 
     /// Validates one text setting; a valid change is written and applied at once.

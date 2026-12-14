@@ -97,7 +97,7 @@ final class ModuleLibrarySettingsTests: XCTestCase {
         var modules = ProviderModules()
         modules.setMode(.enabled, for: .workbuddy); modules.setMode(.enabled, for: .workbuddyAI)
         modules.save(to: defaults)
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         XCTAssertNil(model.progressGuide(.claude), "Only a module whose app trusts Pacer's tool has the card")
         XCTAssertNil(model.progressGuide(.workbuddy), "No card before setup reports back")
         XCTAssertFalse(model.progressGuideInfo(.workbuddyAI).isEmpty, "ⓘ still explains the ring while it is off")

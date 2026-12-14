@@ -57,7 +57,7 @@ final class CompactLayoutEditorTests: XCTestCase {
         for enabled in configurations {
             ProviderModules(codexMode: enabled.contains(.codex) ? .enabled : .disabled,
                 claudeMode: enabled.contains(.claude) ? .enabled : .disabled).save(to: defaults)
-            model.applySettings(sourceChanged: false)
+            model.applySettings()
             XCTAssertEqual(model.compactLayout, layout, "Applying module choices must keep both saved positions")
             for component in [CompactIslandLayout.Component.quota, .quotaGauge] {
                 XCTAssertEqual(CompactIslandComponent.isVisible(component, model: model), !enabled.isEmpty,

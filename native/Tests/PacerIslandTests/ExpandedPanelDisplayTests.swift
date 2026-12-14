@@ -62,7 +62,7 @@ final class ExpandedPanelDisplayTests: XCTestCase {
             L10n.text("layout.group.budget"))
 
         ExpandedPanelLayout.clear(from: defaults)
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         XCTAssertNil(model.savedPanelLayout, "Applying settings rereads the blocks")
         XCTAssertEqual(model.panelSections.map(\.kind), [.tasks, .quota, .quota, .quota], "Each quota keeps its own row")
         await model.shutdown()

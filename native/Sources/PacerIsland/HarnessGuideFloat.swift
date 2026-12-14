@@ -206,7 +206,7 @@ struct GuideFloatHeader: View {
     var body: some View {
         HStack(spacing: 7) {
             Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 16, height: 16).accessibilityHidden(true)
-            Text("Pacer · " + chip).font(.system(size: 11.5, weight: .semibold)).foregroundStyle(.secondary)
+            Text("HerdrPulse · " + chip).font(.system(size: 11.5, weight: .semibold)).foregroundStyle(.secondary)
             Spacer(minLength: 12)
             Button(action: close) {
                 Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundStyle(.secondary)

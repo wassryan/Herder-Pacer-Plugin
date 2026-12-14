@@ -147,7 +147,7 @@ final class ProviderDisplayTests: XCTestCase {
         XCTAssertEqual(selections, 2); XCTAssertEqual(logins, 3, "Workspace selection must not send the user back through login")
 
         ProviderModules(codexMode: .disabled, claudeMode: .disabled).save(to: defaults)
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         XCTAssertFalse(model.claudeNeedsOrganizationSelection)
         model.chooseClaudeOrganization()
         XCTAssertEqual(selections, 2)
@@ -317,7 +317,7 @@ final class ProviderDisplayTests: XCTestCase {
         model.onOpenActivity = { _ in launches += 1; return .openedConversation }
         model.open(completed)
         fixture.defaults.set("/private/tmp/pacer-replaced-profile-" + UUID().uuidString, forKey: "claudeHome")
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         await Task.yield()
         XCTAssertEqual(launches, 0)
         XCTAssertNil(model.navigationError)
@@ -368,7 +368,7 @@ final class ProviderDisplayTests: XCTestCase {
                 await Task.yield()
                 if changesHome { defaults.set(root.appendingPathComponent("new-home").path, forKey: "claudeHome") }
                 else { ProviderModules(codexMode: .disabled, claudeMode: .disabled).save(to: defaults) }
-                model.applySettings(sourceChanged: false)
+                model.applySettings()
                 switch boundary {
                 case .passive: passive.resume(nil)
                 case .cookie: cookie.resume(ClaudeWebSession(cookieHeader: "sessionKey=synthetic-cookie", sessionHash: String(repeating: "a", count: 64)))
@@ -388,7 +388,7 @@ final class ProviderDisplayTests: XCTestCase {
             let fixture = try fixture(), model = fixture.model, now = Date()
             defer { removeTestDefaults(fixture.domain) }
             fixture.defaults.set(monitorsSSH, forKey: "monitorSSH")
-            model.applySettings(sourceChanged: false)
+            model.applySettings()
             let completion = activity(.claude, session: "019a0000-0000-7000-8000-000000000026", at: now, completed: true)
             model.receiveClaudeUpdate([completion], statuses: ["local": connected], requests: [])
             model.selectProvider(.claude)
@@ -397,7 +397,7 @@ final class ProviderDisplayTests: XCTestCase {
             let history = model.history
             XCTAssertTrue(model.isUnreadCompletion(completion))
             fixture.defaults.set("/private/tmp/pacer-synthetic-codex-home-" + UUID().uuidString, forKey: "codexHome")
-            model.applySettings(sourceChanged: true)
+            model.applySettings()
             if monitorsSSH {
                 XCTAssertNil(model.providerQuota(.claude))
                 XCTAssertTrue(model.pendingCompletions.isEmpty)
@@ -435,7 +435,7 @@ final class ProviderDisplayTests: XCTestCase {
             model.selectProvider(disabled)
             var modules = ProviderModules.load(from: fixture.defaults)
             modules.setMode(.disabled, for: disabled); modules.save(to: fixture.defaults)
-            model.applySettings(sourceChanged: false)
+            model.applySettings()
             await Task.yield()
             XCTAssertEqual(model.enabledProviders, [kept])
             XCTAssertEqual(model.selectedProvider, kept)
@@ -502,7 +502,7 @@ final class ProviderDisplayTests: XCTestCase {
         let fixture = try fixture(), model = fixture.model
         defer { removeTestDefaults(fixture.domain) }
         ProviderModules(codexMode: .disabled, claudeMode: .disabled).save(to: fixture.defaults)
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         await Task.yield()
         XCTAssertTrue(model.enabledProviders.isEmpty)
         XCTAssertTrue(model.activities.isEmpty)
@@ -562,7 +562,7 @@ final class ProviderDisplayTests: XCTestCase {
         XCTAssertTrue(CompactIslandComponent.activeWarnings(model).contains(.ssh), "Disabling the preference does not erase the diagnostic state")
         var modules = ProviderModules.load(from: fixture.defaults)
         modules.claudeMode = .disabled; modules.save(to: fixture.defaults)
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         XCTAssertFalse(CompactIslandComponent.activeWarnings(model).contains(.ssh), "A disabled module cannot leave a connection warning")
         await model.shutdown()
     }

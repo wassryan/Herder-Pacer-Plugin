@@ -46,7 +46,7 @@ final class DeepSeekIslandTests: XCTestCase {
 
         var modules = ProviderModules.load(from: defaults)
         modules.setMode(.disabled, for: .deepseek); modules.save(to: defaults)
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         await Task.yield()
         XCTAssertEqual(model.enabledProviders, [.codex])
         XCTAssertEqual(model.visibleActivities.map(\.id), [codex.id])
@@ -153,7 +153,7 @@ final class DeepSeekIslandTests: XCTestCase {
         XCTAssertFalse(model.deepseekConnectionNeeded)
 
         defaults.set(DeepSeekBalanceSource.web.rawValue, forKey: DeepSeekBalanceSource.defaultsKey)
-        model.applySettings(sourceChanged: false); await settle()
+        model.applySettings(); await settle()
         XCTAssertEqual(webReads, 1, "A new source reads the wallet again at once")
         XCTAssertEqual(model.deepseekBalance?.source, .web)
         XCTAssertEqual(model.deepseekWallet.state, .low, "The platform's alert line decides low")
@@ -239,7 +239,7 @@ final class DeepSeekIslandTests: XCTestCase {
         defaults.removeObject(forKey: QuotaRingSlot.outer.defaultsKey); defaults.removeObject(forKey: QuotaRingSlot.inner.defaultsKey)
         var modules = ProviderModules.load(from: defaults)
         modules.setMode(.disabled, for: .codex); modules.save(to: defaults)
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         XCTAssertEqual(model.enabledProviders, [.deepseek])
         XCTAssertTrue(model.compactRingProviders.isEmpty, "DeepSeek alone keeps the price clock until a ring is chosen")
         XCTAssertTrue(model.compactGaugeShowsPriceClock)
@@ -421,7 +421,7 @@ final class DeepSeekIslandTests: XCTestCase {
                 await waitUntil { web != nil }
                 let obsolete = try XCTUnwrap(model.deepseekBalanceTask)
                 defaults.set(DeepSeekBalanceSource.apiKey.rawValue, forKey: DeepSeekBalanceSource.defaultsKey)
-                model.applySettings(sourceChanged: false)
+                model.applySettings()
                 await waitUntil { api != nil }
                 let replacement = try XCTUnwrap(model.deepseekBalanceTask)
                 let stale: Result<DeepSeekBalance, DeepSeekBalanceError> = staleSucceeds

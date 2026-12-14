@@ -86,11 +86,11 @@ final class ClaudeProgressRingTests: XCTestCase {
         func local() throws -> TaskProgressRing? { try XCTUnwrap(rows().first { $0.activity.claudeCloud == nil }).progressRing }
         fixture.defaults.set(true, forKey: IslandModel.showsClaudeCloudProjectsKey)
         fixture.defaults.set(false, forKey: IslandModel.claudeProgressRingKey)
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         model.setDemoStage(.tool)
         XCTAssertTrue(rows().allSatisfy { $0.progressRing == nil }, "A switch turned off draws no ring")
         fixture.defaults.set(true, forKey: IslandModel.claudeProgressRingKey)
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         model.setDemoStage(.thinking)
         XCTAssertEqual(try local()?.state, .pending)
         model.setDemoStage(.tool)
@@ -120,7 +120,7 @@ final class ClaudeProgressRingTests: XCTestCase {
         XCTAssertEqual(allowed?.contains(ClaudeHookInstaller.progressTool), true)
 
         fixture.defaults.set(false, forKey: IslandModel.claudeProgressRingKey)
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         XCTAssertFalse(exists(flag), "Turning the setting off removes the switch this app wrote at once")
         try await TestWait.until { !self.pluginEnabled(home) }
         XCTAssertFalse(pluginEnabled(home), "The switch change brings Pacer's settings entries current")
@@ -164,7 +164,7 @@ final class ClaudeProgressRingTests: XCTestCase {
         fixture.defaults.set(true, forKey: IslandModel.claudeProgressRingKey)
         XCTAssertTrue(model.applyClaudeProgressSwitch(home: home))
         ProviderModules(codexMode: .disabled, claudeMode: .disabled).save(to: fixture.defaults)
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         XCTAssertFalse(exists(ClaudeProgressRingSwitch.flagURL(home: home)))
     }
 

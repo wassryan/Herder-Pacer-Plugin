@@ -8,7 +8,7 @@ namespace CodexPacer.Windows;
 
 /// The current Microsoft native notification API. Registration is lazy: demo
 /// and capture sessions use an injected service and never register with the OS.
-internal sealed class WindowsSystemNotifications(string iconPath, string displayName = "Codex Pacer", bool suppressDisplay = false, bool longDuration = false) : ISystemNotifications
+internal sealed class WindowsSystemNotifications(string iconPath, string displayName = "HerdrPulse", bool suppressDisplay = false, bool longDuration = false) : ISystemNotifications
 {
     private AppNotificationManager? manager;
     private bool disposed;

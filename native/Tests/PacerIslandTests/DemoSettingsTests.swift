@@ -51,11 +51,11 @@ final class DemoSettingsTests: XCTestCase {
             let rate = model.rate
             let unread = Set(model.pendingCompletions.map(\.id))
             XCTAssertFalse(before.isEmpty)
-            for sourceChanged in [false, true] {
-                defaults.set(!defaults.bool(forKey: "hideProjects"), forKey: "hideProjects")
+            for hidden in [true, false] {
+                defaults.set(hidden, forKey: "hideProjects")
                 defaults.set("/synthetic/demo/home", forKey: "codexHome")
                 defaults.set(false, forKey: "monitorSSH")
-                model.applySettings(sourceChanged: sourceChanged)
+                model.applySettings()
                 XCTAssertEqual(model.activities.sorted { $0.id < $1.id }, before)
                 XCTAssertEqual(model.pendingInputRequests, requests)
                 XCTAssertEqual(model.rate, rate)
@@ -144,12 +144,12 @@ final class DemoSettingsTests: XCTestCase {
             for provider in HarnessRegistry.legacyIDs {
                 var modules = ProviderModules()
                 modules.setMode(.disabled, for: provider); modules.save(to: defaults)
-                model.applySettings(sourceChanged: false)
+                model.applySettings()
                 XCTAssertEqual(model.activities.sorted { $0.id < $1.id }, before.filter { $0.provider != provider })
                 XCTAssertFalse(model.pendingInputRequests.contains { $0.provider == provider })
                 XCTAssertFalse(model.pendingCompletions.contains { $0.provider == provider })
                 ProviderModules().save(to: defaults)
-                model.applySettings(sourceChanged: false)
+                model.applySettings()
                 XCTAssertEqual(model.activities.sorted { $0.id < $1.id }, before)
                 XCTAssertEqual(model.pendingInputRequests, requests)
                 XCTAssertEqual(Set(model.pendingCompletions.map(\.id)), unread)

@@ -304,9 +304,11 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         ClaudeWebLogin.onVisibilityChange = { [weak self] visible in
             self?.model.setInteractionSuspended(visible)
         }
-        model.onOpenActivity = { [weak self] activity in
-            guard let self else { return .failed(L10n.text("activity.open_failed")) }
-            return await self.openActivity(activity)
+        if model.isDemo {
+            model.onOpenActivity = { [weak self] activity in
+                guard let self else { return .failed(L10n.text("activity.open_failed")) }
+                return self.openDemoActivity(activity)
+            }
         }
         model.onOpenDesktopApplication = { [weak self] provider, application in
             guard let self else { return .failed(L10n.text("activity.open_failed")) }
@@ -434,78 +436,14 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
             }
         }
     }
-    private func openActivity(_ activity: SessionActivity) async -> ActivityOpenOutcome {
-        if model.isDemo {
-            if activity.provider.opensApplicationForTasks {
-                _ = showDemoDestination(title: L10n.text("demo.app_title")) { DemoConversationView(application: activity.provider, onReturn: $0) }
-                return .openedApplication
-            }
-            return showDemoDestination(title: L10n.text("demo.chat_title")) { DemoConversationView(activity: activity, onReturn: $0) }
-        }
-        if activity.id.hasPrefix("herdr:") {
-            guard let terminal = model.herdrTerminal(for: activity) else { return .failed(L10n.text("activity.open_failed")) }
-            model.close()
-            return await HerdrConversationOpener.open(terminal: terminal, provider: activity.provider)
-        }
-        if activity.provider == .codex, activity.sourceHostID == nil, !activity.launchedByEmbeddingApp {
-            do {
-                if let result = try await CodexConversationOpener.openInHerdr(activity, home: model.home) {
-                    model.close()
-                    return result
-                }
-            } catch { return .failed(L10n.text("activity.open_failed")) }
-        }
+    private func openDemoActivity(_ activity: SessionActivity) -> ActivityOpenOutcome {
         if activity.provider.opensApplicationForTasks {
-            guard await MacLocalHarnessApplication.openApplication(provider: activity.provider) else { return .failed(L10n.text("activity.open_failed")) }
-            model.close()
+            _ = showDemoDestination(title: L10n.text("demo.app_title")) { DemoConversationView(application: activity.provider, onReturn: $0) }
             return .openedApplication
         }
-        if let destination = model.localHarnessDestination(for: activity) {
-            model.close()
-            let configuration = NSWorkspace.OpenConfiguration()
-            configuration.activates = true
-            return await withCheckedContinuation { continuation in
-                NSWorkspace.shared.open([destination.url], withApplicationAt: destination.application, configuration: configuration) { _, error in
-                    continuation.resume(returning: error == nil ? .openedConversation : .failed(L10n.text("activity.open_failed")))
-                }
-            }
-        }
-        if activity.provider == .claude {
-            guard model.canOpen(activity) else { return .failed(L10n.text("activity.open_failed")) }
-            model.close()
-            return await ClaudeConversationOpener.open(activity, home: model.claudeHome,
-                sourceTarget: model.claudeRemoteTargets.first { $0.id == activity.sourceHostID },
-                recordedHost: model.claudeHost(for: activity))
-        }
-        if activity.provider == .deepseek {
-            // Harness has no conversation link; bringing it forward shows its session list.
-            guard let application = DeepSeekApplicationResolver.find() else { return .failed(L10n.text("deepseek.app_missing")) }
-            model.close()
-            let configuration = NSWorkspace.OpenConfiguration()
-            configuration.activates = true
-            return await withCheckedContinuation { continuation in
-                NSWorkspace.shared.openApplication(at: application, configuration: configuration) { _, error in
-                    continuation.resume(returning: error.map {
-                        .failed(L10n.text("activity.open_app_failed", AgentProvider.deepseek.displayName, CodexDiagnosticText.description(of: $0)))
-                    } ?? .openedConversation)
-                }
-            }
-        }
-        if activity.sourceHostID == nil, activity.launchedByEmbeddingApp {
-            guard model.canOpen(activity) else { return .failed(L10n.text("activity.open_failed")) }
-            model.close()
-            return await CodexConversationOpener.open(activity, home: model.home, recordedHost: model.hostApplication(for: activity))
-        }
-        guard model.canOpen(activity), let threadURL = activity.threadURL else { return .failed(L10n.text("activity.open_failed")) }
-        guard let appURL = CodexApplicationResolver.find() else { return .failed(L10n.text("activity.app_missing")) }
-        model.close()
-        return await withCheckedContinuation { continuation in
-            NSWorkspace.shared.open([threadURL], withApplicationAt: appURL,
-                configuration: NSWorkspace.OpenConfiguration()) { _, error in
-                continuation.resume(returning: error.map { .failed(L10n.text("activity.open_failed_detail", CodexDiagnosticText.description(of: $0))) } ?? .openedConversation)
-                }
-        }
+        return showDemoDestination(title: L10n.text("demo.chat_title")) { DemoConversationView(activity: activity, onReturn: $0) }
     }
+
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                             withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         completionHandler([.banner])
@@ -633,7 +571,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
             whatsNewWindow = window
         }
         var view = WhatsNewView(version: version, releases: releases, launchAtLogin: launchAtLogin, model: model,
-            onSettingsChange: { [weak self] in self?.model.applySettings(sourceChanged: false) },
+            onSettingsChange: { [weak self] in self?.model.applySettings() },
             onOpenPane: { [weak self] pane in self?.closeWhatsNew(); self?.showSettingsPane(pane) },
             onDone: { [weak self] in self?.closeWhatsNew() })
         let hosting = NSHostingView(rootView: view)

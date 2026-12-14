@@ -313,9 +313,9 @@ internal sealed partial class SettingsWindow : Window
         var icon = AppIcon(48); icon.Margin = new Thickness(0, 0, 14, 0); icon.VerticalAlignment = VerticalAlignment.Center; version.Children.Add(icon);
         var labels = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         var name = new TextBlock { FontSize = 18 };
-        name.Inlines.Add(new System.Windows.Documents.Run("Codex Pacer") { FontWeight = FontWeights.Bold });
+        name.Inlines.Add(new System.Windows.Documents.Run("HerdrPulse") { FontWeight = FontWeights.Bold });
         var number = new System.Windows.Documents.Run("  " + (Version.Length > 0 ? Version : ui.Text("build.development"))); number.SetResourceReference(TextElement.ForegroundProperty, "SettingsSecondary"); name.Inlines.Add(number);
-        AutomationProperties.SetName(name, "Codex Pacer " + Version); labels.Children.Add(name);
+        AutomationProperties.SetName(name, "HerdrPulse " + Version); labels.Children.Add(name);
         updateStatus = Detail(""); updateStatus.FontSize = 12.5; updateStatus.Margin = new Thickness(0, 3, 0, 0); labels.Children.Add(updateStatus);
         // A failed update offers the download page, as on the Mac.
         updateDownloadPage = new Button { Content = ui.Text("main.update.download_page"), Style = (Style)FindResource("SettingsLink"), FontSize = 12.5, HorizontalAlignment = HorizontalAlignment.Left, Visibility = Visibility.Collapsed };

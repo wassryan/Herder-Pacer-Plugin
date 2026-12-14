@@ -252,12 +252,12 @@ final class ClaudeSourceRecoveryTests: XCTestCase {
             switch change {
             case .module:
                 ProviderModules(codexMode: .disabled, claudeMode: .disabled).save(to: fixture.defaults)
-                model.applySettings(sourceChanged: false)
+                model.applySettings()
             case .ssh:
-                fixture.defaults.set(false, forKey: "monitorSSH"); model.applySettings(sourceChanged: false)
+                fixture.defaults.set(false, forKey: "monitorSSH"); model.applySettings()
             case .host: model.setSSHHost(targetID, monitored: false)
             case .home:
-                fixture.defaults.set(fixture.root.path, forKey: "claudeHome"); model.applySettings(sourceChanged: false)
+                fixture.defaults.set(fixture.root.path, forKey: "claudeHome"); model.applySettings()
             case .aliases:
                 model.reconcileClaudeRemoteTargets(model.claudeRemoteTargets.filter { $0.alias == "other" })
             case .sleep:
@@ -288,12 +288,31 @@ final class ClaudeSourceRecoveryTests: XCTestCase {
     }
 
     func testSourceResetAllowsReplacementSetupWithoutOldRequestClearingOrCancellingIt() async throws {
+        try await checkReplacementSetup { fixture, _ in
+            fixture.defaults.set(fixture.root.path, forKey: "claudeHome")
+            fixture.model.applySettings()
+        }
+    }
+
+    func testRouteChangeWithSameHostIDRetiresOnlyTheOldSetup() async throws {
+        try await checkReplacementSetup { fixture, targetID in
+            let model = fixture.model
+            let generation = model.lifecycle.version(.claude)
+            var targets = model.discoveredClaudeTargets
+            let index = try XCTUnwrap(targets.firstIndex { $0.id == targetID })
+            targets[index].sshPort = 2222
+            model.reconcileClaudeRemoteTargets(targets)
+            XCTAssertEqual(model.lifecycle.version(.claude), generation)
+            XCTAssertEqual(model.claudeRemoteTargets.first { $0.id == targetID }?.sshPort, 2222)
+        }
+    }
+
+    private func checkReplacementSetup(_ change: (Fixture, String) throws -> Void) async throws {
         let fixture = try fixture(blockingSetup: true), model = fixture.model
         let targetID = "remote-ssh-discovered:fixture"
         let previous = Task { await model.configureClaudeRemote(targetID: targetID) }
         let previousPID = try await installerPID(fixture)
-        fixture.defaults.set(fixture.root.path, forKey: "claudeHome")
-        model.applySettings(sourceChanged: false)
+        try change(fixture, targetID)
         let replacement = Task { await model.configureClaudeRemote(targetID: targetID) }
         let replacementPID = try await installerPID(fixture, differentFrom: previousPID)
         let previousResult = await previous.value

@@ -88,6 +88,38 @@ enum CodexProgressEvidence {
         return isReceipt(item["text"])
     }
 
+    enum LogReport {
+        case completed(Int)
+        case call(id: String, percent: Int)
+        case result(id: String, accepted: Bool)
+        case invalid
+    }
+
+    // 无关事件继续交给会话处理。格式错误的进度消息也要消费，避免误判为普通工具调用。
+    static func logReport(outer: String?, payload: [String: Any], pending: [String: CodexTurnSteps.Report]) -> LogReport? {
+        let kind = payload["type"] as? String
+        if outer == "event_msg", kind == "item_completed", let item = payload["item"] as? [String: Any], isReportItem(item) {
+            guard let value = itemPercent(item) else { return .invalid }
+            return .completed(value)
+        }
+        if kind == "pacer_progress" {
+            guard let value = integer(payload["percent"]) else { return .invalid }
+            return .completed(value)
+        }
+        let id = identifier(payload["call_id"])
+        let call = outer == "response_item" && kind == "function_call" &&
+            matches(name: payload["name"] as? String, namespace: payload["namespace"] as? String)
+        if call || kind == "pacer_progress_call" {
+            guard let id, let value = call ? percent(payload["arguments"]) : integer(payload["percent"]) else { return .invalid }
+            return .call(id: id, percent: value)
+        }
+        guard kind == "pacer_progress_result" || (outer == "response_item" && kind == "function_call_output") else { return nil }
+        let accepted = (kind == "pacer_progress_result" && payload["accepted"] as? Bool == true) || isAcknowledgment(payload["output"])
+        guard kind == "pacer_progress_result" || accepted || id.flatMap({ pending[$0] }) != nil else { return nil }
+        guard let id else { return .invalid }
+        return .result(id: id, accepted: accepted)
+    }
+
     /// Match modern turn IDs and older bounded IDs without guessing ownership.
     static func identifier(_ raw: Any?) -> String? {
         guard let value = raw as? String, !value.isEmpty, value.utf8.count <= 256,

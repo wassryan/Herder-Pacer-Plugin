@@ -3,6 +3,7 @@ import Foundation
 /// Keeps ended turns independently of the source reader's discovery slots.
 public struct CompletionInbox: Sendable {
     fileprivate struct Identity: Equatable, Sendable {
+        let source: SessionActivity.Source
         let provider: AgentProvider
         let sourceHostID: String?
         let turnID: String?
@@ -11,6 +12,7 @@ public struct CompletionInbox: Sendable {
         let changedAt: Date?
         let startedAt: Date?
         init(_ activity: SessionActivity) {
+            source = activity.source
             provider = activity.provider
             sourceHostID = activity.sourceHostID
             turnID = activity.turnID; phase = activity.phase; changedAt = activity.phaseChangedAt
@@ -184,12 +186,15 @@ public struct CompletionInbox: Sendable {
         return retained
     }
 
-    /// Disabling one module must not dismiss the other module's unread endings.
-    public mutating func remove(provider: AgentProvider) {
-        entries = entries.filter { $0.value.activity.provider != provider }
-        dismissed = dismissed.filter { $0.value.provider != provider }
-        clearedUnconfirmed = clearedUnconfirmed.filter { $0.value.identity.provider != provider }
-        previous = previous.filter { $0.value.provider != provider }
+    /// 重置采集器时同时限定来源，保留其他来源的完成卡和已读记录。
+    public mutating func remove(provider: AgentProvider, source: SessionActivity.Source = .provider) {
+        func matches(_ identity: Identity) -> Bool {
+            identity.provider == provider && identity.source == source
+        }
+        entries = entries.filter { !matches(Identity($0.value.activity)) }
+        dismissed = dismissed.filter { !matches($0.value) }
+        clearedUnconfirmed = clearedUnconfirmed.filter { !matches($0.value.identity) }
+        previous = previous.filter { !matches(Identity($0.value)) }
     }
 
     /// Remove a verified source mirror without acknowledging any real ending.

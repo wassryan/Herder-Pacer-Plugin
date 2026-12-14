@@ -36,7 +36,7 @@ internal abstract class GuideFloatWindow : Window
         WindowRendering.Prepare(this); FontFamily = PacerFonts.Interface; Language = PacerFonts.RenderingLanguage(ui);
         WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; Topmost = true;
         ShowInTaskbar = false; ShowActivated = false; ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.WidthAndHeight;
-        Title = "Pacer";
+        Title = "HerdrPulse";
         Resources.MergedDictionaries.Add(resources);
         AutomationProperties.SetAutomationId(this, id);
 
@@ -222,7 +222,7 @@ internal sealed class HarnessGuideFloat : GuideFloatWindow
         if (last != content)
         {
             last = content;
-            Header.Text = "Pacer · " + chip;
+            Header.Text = "HerdrPulse · " + chip;
             title.Text = heading ?? "";
             art.Child = ProgressGuidePicture.Draw(kind, card, Provider, ui, light);
             // The card's picture keeps its own width there; here it fills the float.

@@ -58,7 +58,7 @@ final class PanelController: NSObject {
         hosting = NSHostingView(rootView: IslandView(model: model, presentation: presentation))
         panel = IslandPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         super.init()
-        panel.title = "HerderIsland"
+        panel.title = "HerdrPulse"
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = true

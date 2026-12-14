@@ -3,7 +3,10 @@ import Foundation
 public struct ActivityVisibilityOptions: Equatable, Sendable {
     public var embeddedProviders: Set<AgentProvider>
     public var showsClaudeCloudProjects: Bool
-    public init(embeddedProviders: Set<AgentProvider> = Set(AgentProvider.allCases), showsClaudeCloudProjects: Bool = true) {
+    public var terminalProviders: Set<AgentProvider>
+    public init(embeddedProviders: Set<AgentProvider> = Set(AgentProvider.allCases), showsClaudeCloudProjects: Bool = true,
+                terminalProviders: Set<AgentProvider> = Set(AgentProvider.allCases)) {
+        self.terminalProviders = terminalProviders
         self.embeddedProviders = embeddedProviders; self.showsClaudeCloudProjects = showsClaudeCloudProjects
     }
 }
@@ -31,6 +34,13 @@ public struct ActivityApplicationState: Sendable {
         get { codex.streamed }
         set { codex.streamed = newValue }
     }
+    public var durableActivities: [SessionActivity] {
+        get { codex.durable }
+        set { codex.durable = newValue }
+    }
+    // 终端只提供状态，没有服务端会话 ID，不参与日志和实时流之间的去重。
+    public var terminalActivities: [SessionActivity] = []
+    private var terminalAttention = AttentionPolicy()
     private var harnesses: [AgentProvider: HarnessActivity] = [:]
     public var claudeActivities: [SessionActivity] {
         get { harnesses[.claude]?.activities ?? [] }
@@ -144,7 +154,8 @@ public struct ActivityApplicationState: Sendable {
             values[value.id] = value
         }
         let samples = includesDemoMetadata ? demoActivities.filter { $0.provider == provider } : []
-        for item in samples + incoming {
+        let terminals = terminalActivities.filter { $0.provider == provider }
+        for item in samples + incoming + terminals {
             var value = item.canonicalized()
             if let old = values[value.id] { value.mergeDisplayMetadata(from: old) }
             values[value.id] = value
@@ -168,6 +179,13 @@ public struct ActivityApplicationState: Sendable {
     }
     private func hiddenActivityIDs(_ visibility: ActivityVisibilityOptions, ignoring ignored: Set<String>) -> Set<String> {
         var hidden = ignored
+        // 终端消失后仍可能有保留的完成卡，关闭监测时两者都要隐藏。
+        for row in terminalActivities where !visibility.terminalProviders.contains(row.provider) {
+            hidden.insert(row.id)
+        }
+        for row in inbox.activities where row.source == .terminal && !visibility.terminalProviders.contains(row.provider) {
+            hidden.insert(row.id)
+        }
         if !visibility.showsClaudeCloudProjects {
             hidden.formUnion(knownActivities(for: .claude).filter { $0.claudeCloud != nil }.map(\.id))
             hidden.formUnion(claudeReceivedRequests.filter { $0.claudeCloud != nil }.map { $0.activity.id })
@@ -279,6 +297,7 @@ public struct ActivityApplicationState: Sendable {
         if !ignored.isEmpty { inbox.remove(activityIDs: ignored) }
         let codexSnapshot = codex.snapshot(inbox: inbox)
         var sourceRows = codexSnapshot.activities, sourceRequests = codexSnapshot.requests
+        sourceRows += terminalActivities.filter { visibility.terminalProviders.contains($0.provider) }
         for provider in harnesses.keys.sorted(by: HarnessRegistry.orderedBefore) {
             guard let source = harnesses[provider] else { continue }
             sourceRows.append(contentsOf: source.activities)
@@ -341,10 +360,12 @@ public struct ActivityApplicationState: Sendable {
         }
         replaceActivities(combined, at: now)
         let tasks = taskGroups().filter { !($0.isRunning && [.completed, .interrupted].contains($0.primary.phase)) }.map(\.primary)
-        let grouped = Dictionary(grouping: tasks, by: \.provider)
-        let activityNotices = Set(grouped.keys).union(attention.keys).union(HarnessRegistry.ids).sorted(by: HarnessRegistry.orderedBefore).flatMap { provider in
+        // 本地模块的重启不应重放终端的提醒。
+        let grouped = Dictionary(grouping: tasks.filter { $0.source == .provider }, by: \.provider)
+        var activityNotices = Set(grouped.keys).union(attention.keys).union(HarnessRegistry.ids).sorted(by: HarnessRegistry.orderedBefore).flatMap { provider in
             attention[provider, default: AttentionPolicy()].activityNotices(grouped[provider] ?? [], at: now)
         }
+        activityNotices += terminalAttention.activityNotices(tasks.filter { $0.source == .terminal }, at: now)
         notices += AttentionPolicy.excludingPendingReplies(activityNotices, activityIDs: Set(requests.map { $0.activity.id }))
         return update(notices: notices)
     }

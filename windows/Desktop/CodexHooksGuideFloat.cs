@@ -52,7 +52,7 @@ internal sealed class CodexHooksGuideFloat : GuideFloatWindow
         : base(ui, resources, area, "codex_hooks_guide")
     {
         this.hooks = hooks; this.disconnected = disconnected;
-        Header.Text = "Pacer · Codex";
+        Header.Text = "HerdrPulse · Codex";
         title = new TextBlock { FontSize = 14.5, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Text = ui.Text("codex.hooks.guide.title") };
         title.SetResourceReference(TextBlock.ForegroundProperty, "SettingsPrimary");
         AutomationProperties.SetAutomationId(title, "codex_hooks_guide.title");

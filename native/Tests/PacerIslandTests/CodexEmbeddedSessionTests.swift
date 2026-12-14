@@ -20,10 +20,10 @@ final class CodexEmbeddedSessionTests: XCTestCase {
         model.receiveRemoteUpdate([value], statuses: [:], unavailable: [], requests: [], names: [])
         XCTAssertEqual(model.activities.map(\.id), [value.canonicalized().id])
         defaults.set(false, forKey: IslandModel.showsEmbeddedCodexSessionsKey)
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         XCTAssertTrue(model.activities.isEmpty)
         defaults.set(true, forKey: IslandModel.showsEmbeddedCodexSessionsKey)
-        model.applySettings(sourceChanged: false)
+        model.applySettings()
         XCTAssertEqual(model.activities.map(\.id), [value.canonicalized().id])
         await model.shutdown()
     }

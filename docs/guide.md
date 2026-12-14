@@ -1,4 +1,4 @@
-# HerderIsland User Guide
+# HerdrPulse User Guide
 
 [简体中文](guide.zh-CN.md) · [README](../README.md)
 
@@ -15,20 +15,20 @@
 
 ## Getting started
 
-The first time you open Codex Pacer, a short guide walks you through it:
+The first time you open HerdrPulse, a short guide walks you through it:
 
 1. What the collapsed bar shows, and that you can change its look, place and contents.
 2. How to read a task: its progress ring, context usage, status, speed, time, model and effort.
 3. **Island**, which sits at the top center of the screen around the notch, or **Free Move**, which you drag anywhere; then whether it hides when collapsed, how it opens, and pop-up alerts.
-4. Which services to follow: Codex, Claude, DeepSeek, Antigravity and WorkBuddy (and WorkBuddy AI, the international version, if you have it). Pacer turns on the ones it finds on this computer; the others wait under **more not found on this computer**.
-5. Allowing Pacer in Codex (when Codex is on), progress rings, notifications, opening at login, and a shortcut to customize the collapsed bar.
+4. Which services to follow: Codex, Claude, DeepSeek, Antigravity and WorkBuddy (and WorkBuddy AI, the international version, if you have it). HerdrPulse turns on the ones it finds on this computer; the others wait under **more not found on this computer**.
+5. Approving the **Codex Pacer** hooks in Codex (when Codex is on), progress rings, notifications, opening at login, and a shortcut to customize the collapsed bar.
 
 You can open the guide again from **Help & Updates**. After each update, a short **What's New** note shows the highlights once.
 
 Three services need a sign-in for their numbers:
 
-- **Claude quota:** click **Sign in to Claude** and sign in to claude.ai in Pacer's own window.
-- **DeepSeek balance:** sign in to the DeepSeek platform in Pacer's window, or paste an API key if DeepSeek Harness uses one.
+- **Claude quota:** click **Sign in to Claude** and sign in to claude.ai in HerdrPulse's own window.
+- **DeepSeek balance:** sign in to the DeepSeek platform in HerdrPulse's window, or paste an API key if DeepSeek Harness uses one.
 - **WorkBuddy credits:** click **Sign In** on the WorkBuddy page and sign in with the account you use in WorkBuddy. WorkBuddy AI has its own page and account.
 
 Codex quota needs nothing extra.
@@ -62,9 +62,9 @@ To move the island, choose **Free Move** in **Position**, then drag the bar by i
 
 All your tasks share one list. Tasks that need you come first, then running tasks, then finished ones. Each row shows the task's title and current step, where it runs if not on this computer, its output speed, how long the turn has taken, and the model.
 
-- **Click a task** to open its conversation in the app that runs it. Local Codex sessions and remote Codex and Claude tasks in Herdr switch to the corresponding workspace and terminal. With remote monitoring on, Herdr remote Claude tasks also appear when the Claude module is off. You can also click any connected agent in the **Herdr** list below, including local and idle agents. A failed switch leaves a completed task in the list.
+- **Click a task** to open its conversation in the app that runs it. Local Codex sessions and remote Codex and Claude tasks in Herdr switch to the corresponding workspace and terminal. With remote monitoring on, Herdr remote Claude tasks also appear when the Claude module is off. You can also click any connected agent in the **Herdr** list below, including local and idle agents. If the switch fails or Herdr disconnects during the switch, the completed card stays in the list. Toggling the local Claude module keeps previously read Herdr tasks marked as read.
 - **A finished task** stays as a card until you open it, or until its retention time passes (30 minutes by default). Change **Keep ended tasks** in **Collapse & Expand**. **Mark All as Read** clears every finished card at once.
-- **A task whose status is unconfirmed** (Pacer lost track of it, for example because the app running it quit or crashed) clears the same way: open it, or use **Mark All as Read**. It comes back if the task starts working again.
+- **A task whose status is unconfirmed** (HerdrPulse lost track of it, for example because the app running it quit or crashed) clears the same way: open it, or use **Mark All as Read**. It comes back if the task starts working again.
 - **Each subagent has a dot.** The provider’s color means running, the attention color means it’s waiting for you, red means it failed, and grey means it ended. A one-line task shows up to five dots and a two-line task shows eight. While the task works, the two-line view lists up to three subagents, showing active ones first and then the most recently ended. The rest share a summary line. Only working subagents contribute to the task’s speed.
 - Claude subagents show their description, with a tag for a specialized agent’s type. Codex subagents show their task name as a tag, as Codex lists them, followed by what they are doing now; a role other than the default adds a second tag. Each line shows live speed, time, and the model with its reasoning level when available. Once it ends, the outcome replaces the speed. Codex for Claude runs carry a task, review or resume tag. On Mac, the panel widens first. If space is still tight, the title shortens, then the model and time drop away in that order. The speed stays visible.
 - **App buttons** in the header open Codex, Claude, DeepSeek Harness, WorkBuddy or Antigravity directly. Buttons you take out of the header wait in the **⋯** menu, beside **Refresh** and **Quit**.
@@ -80,7 +80,7 @@ The panel is a column of blocks: the task list, a quota block for each service, 
 
 ## Progress rings
 
-Codex, Claude Code, DeepSeek Harness, WorkBuddy and Antigravity each report how much of your request is done. Pacer draws it as a ring around the task's icon.
+Codex, Claude Code, DeepSeek Harness, WorkBuddy and Antigravity each report how much of your request is done. HerdrPulse draws it as a ring around the task's icon.
 
 The more of its context a conversation uses, the fuller the circle inside the task's ring; an ended task keeps its last reading. For Claude Code, a full circle is the auto-compact window, which you can change with `/autocompact`. While the agent compacts the conversation, the task shows “Compacting context”. To turn off **Context usage**, open **Layout → Expanded Panel** and select **Task List**.
 
@@ -96,65 +96,65 @@ Codex, Claude Code and Antigravity subagents show their own progress ring and co
 
 Estimates are the agent's own guess, so a ring can move back. Rings are on by default; turn them off for each service with **Progress Ring** on its page in the main window. Start a new session after turning a ring on.
 
-Open **Progress Ring** on Pacer’s Antigravity page. During setup, Settings shows the permission card to look for. On Windows, restart Antigravity so it loads the tool.
+Open **Progress Ring** on HerdrPulse’s Antigravity page. During setup, Settings shows the permission card to look for. On Windows, restart Antigravity so it loads the tool.
 
-1. Click **Copy** beside the example in Settings or the floating guide. Open Antigravity, start a new conversation, and paste the prompt. It asks for today’s date and your computer’s name. If Pacer sees that the conversation missed its progress tool, its floating guide will ask you to start one more conversation and paste the same prompt.
-2. When Antigravity asks **“Allow using this MCP tool?”** for Pacer’s progress tool, Pacer opens a floating guide. Click option 3, **“Yes, and always allow”**, then click **“Submit”** or press Enter. Antigravity asks before using an outside tool. With “Yes, allow this time” it asks again at the next report. With “Yes, and always allow in this conversation” it asks again in a new conversation. Only “Yes, and always allow” stops the questions.
+1. Click **Copy** beside the example in Settings or the floating guide. Open Antigravity, start a new conversation, and paste the prompt. It asks for today’s date and your computer’s name. If HerdrPulse sees that the conversation missed its progress tool, its floating guide will ask you to start one more conversation and paste the same prompt.
+2. When Antigravity asks **“Allow using this MCP tool?”** for HerdrPulse’s progress tool, HerdrPulse opens a floating guide. Click option 3, **“Yes, and always allow”**, then click **“Submit”** or press Enter. Antigravity asks before using an outside tool. With “Yes, allow this time” it asks again at the next report. With “Yes, and always allow in this conversation” it asks again in a new conversation. Only “Yes, and always allow” stops the questions.
 3. Settings shows **Ready** as soon as Antigravity saves the grant. The ring fills as each task reports progress. Antigravity remembers your choice if you turn the ring or module off and back on.
 
-Codex tasks on SSH hosts, and in WSL on Windows, report too: Pacer sets reporting up on each connected host that runs Codex, including hosts added directly in Codex Desktop. Tasks that were already running pick it up once Codex reconnects to the host.
+Codex tasks on SSH hosts, and in WSL on Windows, report too: HerdrPulse sets reporting up on each connected host that runs Codex, including hosts added directly in Codex Desktop. Tasks that were already running pick it up once Codex reconnects to the host.
 
-Turn on **Dot Tasks** on the Codex page to see Dot Durable tasks. It is off by default because checking them uses more power; after an upgrade it stays on if Dot tasks already reported progress on this computer. Pacer labels Dot tasks assigned to this computer with `Dot`, even when their chats are closed. On Windows this works with the Microsoft Store version of Codex Desktop and its default profile. The Codex **Progress Ring** switch sets up percentage reporting. Restart Codex Desktop after turning the ring on so Dot tasks pick it up. Turning the ring off stops new reports right away. Pacer still shows whether the task is running or has finished.
+Turn on **Dot Tasks** on the Codex page to see Dot Durable tasks. It is off by default because checking them uses more power; after an upgrade it stays on if Dot tasks already reported progress on this computer. HerdrPulse labels Dot tasks assigned to this computer with `Dot`, even when their chats are closed. On Windows this works with the Microsoft Store version of Codex Desktop and its default profile. The Codex **Progress Ring** switch sets up percentage reporting. Restart Codex Desktop after turning the ring on so Dot tasks pick it up. Turning the ring off stops new reports right away. HerdrPulse still shows whether the task is running or has finished.
 
 ## Quota and balance
 
-**Codex and Claude.** Each service has one ring: the upper arc is the 5-hour quota and the lower arc the weekly quota, each with its percentage left and a reset countdown. A white tick marks how much of the time is left: if the arc reaches past the tick, you're ahead of an even pace. Values turn amber when they run low or fast. With only one service on, Pacer also shows its pace and a forecast for the reset.
+**Codex and Claude.** Each service has one ring: the upper arc is the 5-hour quota and the lower arc the weekly quota, each with its percentage left and a reset countdown. A white tick marks how much of the time is left: if the arc reaches past the tick, you're ahead of an even pace. Values turn amber when they run low or fast. With only one service on, HerdrPulse also shows its pace and a forecast for the reset.
 
 **Codex banked resets.** A small capsule under the Codex quota shows your available banked resets and when the next one expires; click it to open every expiry in **History**. When a reset is about to expire, the collapsed bar warns you and a system notification follows; set how many days ahead on the **Notifications** page (three days by default). To hide the capsule, select the Codex block in **Layout → Expanded Panel** and turn off **Banked resets**.
 
-**DeepSeek.** DeepSeek uses a balance instead of quota. Its dial shows today on a 24-hour face, with what each hour cost and the peak hours, when prices double. The balance sits in the middle. Switch to **Budget** on the DeepSeek page to set daily and weekly budgets, which the dial then paces like quota. Budgets only remind you; Pacer never blocks a request. Each DeepSeek task also shows an estimated cost for its turn.
+**DeepSeek.** DeepSeek uses a balance instead of quota. Its dial shows today on a 24-hour face, with what each hour cost and the peak hours, when prices double. The balance sits in the middle. Switch to **Budget** on the DeepSeek page to set daily and weekly budgets, which the dial then paces like quota. Budgets only remind you; HerdrPulse never blocks a request. Each DeepSeek task also shows an estimated cost for its turn.
 
 ![DeepSeek alone: the day dial with the balance, beside today's spend, recent speed and where the money went, above the last 7 days](assets/deepseek.png)
 
 Spend made elsewhere on your account, such as web searches or another device, is included in today's total and budgets.
 
-**Antigravity.** Gemini has its own quota, and Claude and GPT share another pool. On the Antigravity settings page, choose which pool supplies the island’s short-term and weekly readings. An unused pool can show its full quota with no reset date. History shows both pools and plots weekly usage when a reset date is available. Pacer reads this quota from Antigravity while it runs. Once Antigravity is closed, Pacer keeps showing the last reading, which is marked as late like any other quota that stops updating. To keep quota updating after you close the last window, turn on **Keep in menu bar** in Antigravity. Open Settings with **⌘,** on Mac or **Ctrl+,** on Windows and choose **Application**. The default is on for Mac and off for Windows. When it’s off, Pacer shows these steps on the Antigravity settings page.
+**Antigravity.** Gemini has its own quota, and Claude and GPT share another pool. On the Antigravity settings page, choose which pool supplies the island’s short-term and weekly readings. An unused pool can show its full quota with no reset date. History shows both pools and plots weekly usage when a reset date is available. HerdrPulse reads this quota from Antigravity while it runs. Once Antigravity is closed, HerdrPulse keeps showing the last reading, which is marked as late like any other quota that stops updating. To keep quota updating after you close the last window, turn on **Keep in menu bar** in Antigravity. Open Settings with **⌘,** on Mac or **Ctrl+,** on Windows and choose **Application**. The default is on for Mac and off for Windows. When it’s off, HerdrPulse shows these steps on the Antigravity settings page.
 
 **WorkBuddy.** WorkBuddy uses account credits. Once you sign in, its ring shows what is left of this month's credits, which refresh every plan cycle. Above the figure, the ring counts down to the refresh, or shows extra credits about to expire. Rewards and top-ups never refresh, so the ring's gap shows them as an amount, such as **+1,300**. When you have none, it says **This month**. In **Layout → Expanded Panel**, you can set the number in the middle to this month's share, this month's credits or everything available. The bar shows everything available by default. Each WorkBuddy task shows the credits its turn used.
 
 ## Services
 
-**Codex.** Pacer finds the Codex app or CLI on its own. Tasks from apps that embed Codex show that app's name; hide them with **Sessions from Other Apps**.
+**Codex.** HerdrPulse finds the Codex app or CLI on its own. Tasks from apps that embed Codex show that app's name; hide them with **Sessions from Other Apps**.
 
-**Claude Code.** Task tracking sets itself up when the Claude module is on. Restart running Claude Code sessions once afterwards. With **Show Claude cloud Projects** on, Pacer also follows your cloud Project threads and tells you when one ends or waits for you.
+**Claude Code.** Task tracking sets itself up when the Claude module is on. Restart running Claude Code sessions once afterwards. With **Show Claude cloud Projects** on, HerdrPulse also follows your cloud Project threads and tells you when one ends or waits for you.
 
-**Codex for Claude.** Enable both the Claude and Codex modules, then turn on **Claude calls Codex** in **Settings → Collaboration**. Claude Code can hand a task, an investigation, a review or a fix to Codex through Pacer's `/pacer:codex` skill. Just ask Claude, for example "have Codex review this change". Claude works and replies as it always does; Pacer only adds the tool. To use it with Claude on a monitored SSH host, install Codex and sign in there, then restart Claude Code on that host. Each run shows under the Claude task that started it, with its progress, speed and model; hover over a running one to stop it. While Codex works, a green light runs around the task ring in the collapsed bar. A task shows up to three runs, the ones still working first; older finished runs fold into one line. The first time you open **Settings → Collaboration**, a short guide shows what happens in a looping demo and walks you through three steps: turn it on, ask in Claude, and watch it in Pacer. Each step ticks once you have done it. Close the guide when you like; **How It Works** next to **Pairs** brings it back, and **Help → Collaboration** shows the same guide.
+**Codex for Claude.** Enable both the Claude and Codex modules, then turn on **Claude calls Codex** in **Settings → Collaboration**. Claude Code can hand a task, an investigation, a review or a fix to Codex through HerdrPulse's `/pacer:codex` skill. Just ask Claude, for example "have Codex review this change". Claude works and replies as it always does; HerdrPulse only adds the tool. To use it with Claude on a monitored SSH host, install Codex and sign in there, then restart Claude Code on that host. Each run shows under the Claude task that started it, with its progress, speed and model; hover over a running one to stop it. While Codex works, a green light runs around the task ring in the collapsed bar. A task shows up to three runs, the ones still working first; older finished runs fold into one line. The first time you open **Settings → Collaboration**, a short guide shows what happens in a looping demo and walks you through three steps: turn it on, ask in Claude, and watch it in HerdrPulse. Each step ticks once you have done it. Close the guide when you like; **How It Works** next to **Pairs** brings it back, and **Help → Collaboration** shows the same guide.
 
-The Collaboration page lists the pairs, each with its switch; Claude calls Codex is the first. Its basic settings choose when Claude may call Codex, the model, reasoning effort and fast mode (or follow Codex's own), and when the conversations Pacer leaves in Codex are cleared. The advanced settings set Codex's file access, whether it works in the project or a separate worktree, standing instructions added to every request, Codex's memories, how many runs go at once and a quota floor below which Claude won't start new runs. The quota floor applies only on this computer.
+The Collaboration page lists the pairs, each with its switch; Claude calls Codex is the first. Its basic settings choose when Claude may call Codex, the model, reasoning effort and fast mode (or follow Codex's own), and when the conversations HerdrPulse leaves in Codex are cleared. The advanced settings set Codex's file access, whether it works in the project or a separate worktree, standing instructions added to every request, Codex's memories, how many runs go at once and a quota floor below which Claude won't start new runs. The quota floor applies only on this computer.
 
-**DeepSeek Harness.** Pacer follows local Harness sessions, their speed and cost.
+**DeepSeek Harness.** HerdrPulse follows local Harness sessions, their speed and cost.
 
 **Antigravity.** Each task shows its stage, time to first output, and the roles and states of its subagents. The island tells you when a task is waiting for a child, an answer or an approval. An ended task keeps its last measured response speed. Click a task or its notification to open Antigravity and select the conversation there; clicking also clears an ended task.
 
-**WorkBuddy.** Pacer follows WorkBuddy's tasks on this computer: running work, questions waiting for you and finished turns. Click a task to return to its conversation. To see your credits, click **Sign In** on the WorkBuddy page; the window closes by itself once you're signed in. The page lists this month's credits, extra credits and the total, then what each kind has left and when it refreshes or expires. The **⋯** menu next to the account refreshes, switches account or signs out. History shows the credits you used each day of the last week. WorkBuddy AI, the international version, works the same way on its own page and account.
+**WorkBuddy.** HerdrPulse follows WorkBuddy's tasks on this computer: running work, questions waiting for you and finished turns. Click a task to return to its conversation. To see your credits, click **Sign In** on the WorkBuddy page; the window closes by itself once you're signed in. The page lists this month's credits, extra credits and the total, then what each kind has left and when it refreshes or expires. The **⋯** menu next to the account refreshes, switches account or signs out. History shows the credits you used each day of the last week. WorkBuddy AI, the international version, works the same way on its own page and account.
 
 The progress ring is on by default. The first time, the WorkBuddy page shows the steps under the switch, and each one ticks itself:
 
-1. Pacer adds its tool to WorkBuddy.
-2. WorkBuddy reads new tools only when it starts. If it was already open, click **Restart WorkBuddy**: Pacer closes it and opens it again at its connectors. If a WorkBuddy task is running, Pacer asks first.
+1. HerdrPulse adds its tool to WorkBuddy.
+2. WorkBuddy reads new tools only when it starts. If it was already open, click **Restart WorkBuddy**: HerdrPulse closes it and opens it again at its connectors. If a WorkBuddy task is running, HerdrPulse asks first.
 3. Click **Open** to show WorkBuddy's connectors.
 4. Click **Custom Connector** at the top right of that page.
 5. Click **Trust** on `pacer_progress`.
 
 Once you trust it, the steps fold away into one line: it works in new WorkBuddy conversations. That line goes too once WorkBuddy first reports progress.
 
-After you click **Open** or **Restart**, a small floating guide shows in the corner of your screen. WorkBuddy takes some seconds to start and show its connectors, so the guide first asks you to wait, then shows steps 4 and 5, each with a picture of what to click. It follows along as you click, even with Settings closed, and needs no permission. It closes by itself when you're done, or with its close button. If you turn the tool off or remove it in WorkBuddy and then turn the ring off and on, Pacer asks you to restart WorkBuddy so it reads the tool again. If a Pacer update changes the tool, WorkBuddy asks you to trust it again, and the sidebar, Overview and the expanded panel say so. Turning the ring off removes the tool. If WorkBuddy keeps its data elsewhere, choose the folder under **Custom Locations**.
+After you click **Open** or **Restart**, a small floating guide shows in the corner of your screen. WorkBuddy takes some seconds to start and show its connectors, so the guide first asks you to wait, then shows steps 4 and 5, each with a picture of what to click. It follows along as you click, even with Settings closed, and needs no permission. It closes by itself when you're done, or with its close button. If you turn the tool off or remove it in WorkBuddy and then turn the ring off and on, HerdrPulse asks you to restart WorkBuddy so it reads the tool again. If a HerdrPulse update changes the tool, WorkBuddy asks you to trust it again, and the sidebar, Overview and the expanded panel say so. Turning the ring off removes the tool. If WorkBuddy keeps its data elsewhere, choose the folder under **Custom Locations**.
 
-**SSH hosts.** Pacer follows the hosts you already use in Codex and Claude, including hosts added directly in Codex Desktop. A machine you reach through more than one entry is followed once. A host needs SSH access without a password prompt and Python 3. If a host disconnects, use **Retry** on the **Remote** page. You can turn monitoring off or back on for each host on the **Remote** page.
+**SSH hosts.** HerdrPulse follows the hosts you already use in Codex and Claude, including hosts added directly in Codex Desktop. A machine you reach through more than one entry is followed once. A host needs SSH access without a password prompt and Python 3. If a host disconnects, use **Retry** on the **Remote** page. You can turn monitoring off or back on for each host on the **Remote** page.
 
 **WSL on Windows.** Turn on WSL monitoring in **Settings → Remote** when you need it. At least one distribution must be installed. Monitoring increases power use. Use **Refresh Now** after installing a distribution or to check which ones are running.
 
-**Codex tasks.** Pacer follows Codex through hooks that Codex asks you to allow once. The welcome guide's last page (or, after an update, the update note) lists two steps: update Codex if it's too old, then choose **Open Codex** and follow the small guide beside it. You can also do it yourself: in Codex, choose **Review hooks** next to the message box, or open **Settings → Hooks**, and allow Codex Pacer's hooks. Until then Pacer shows no Codex tasks and the collapsed bar shows a Codex mark. **Task monitoring**, the first row of the Codex page, shows whether tracking works.
+**Codex tasks.** HerdrPulse follows Codex through hooks that Codex asks you to allow once. The welcome guide's last page (or, after an update, the update note) lists two steps: update Codex if it's too old, then choose **Open Codex** and follow the small guide beside it. You can also do it yourself: in Codex, choose **Review hooks** next to the message box, or open **Settings → Hooks**, and allow Codex Pacer's hooks. Until then HerdrPulse shows no Codex tasks and the collapsed bar shows a Codex mark. **Task monitoring**, the first row of the Codex page, shows whether tracking works.
 
 ## The main window
 
@@ -164,14 +164,14 @@ Click the gear in the expanded island to open the main window.
 | --- | --- |
 | **Overview** | Anything that needs you, each service at a glance and the running tasks. |
 | **History** | Each service's quota over the current period, and the last 7 days of DeepSeek spend and WorkBuddy credits. |
-| **Codex, Claude, DeepSeek, WorkBuddy, Antigravity** | Turn each service on or off. Every service page starts with the same status: **Task monitoring** (whether Pacer reads its tasks on this computer), **Account** and **Usage**; then what it shows, its usage settings if it has any, and custom folders. Only services found on this computer, or turned on, are listed. |
-| **Module Library** | Browse services found on this computer and those you can add. Click ⓘ to see what a service shows in Pacer (and, for one that isn't installed, a link to get it), or use the round button to turn it on or off. |
+| **Codex, Claude, DeepSeek, WorkBuddy, Antigravity** | Turn each service on or off. Every service page starts with the same status: **Task monitoring** (whether HerdrPulse reads its tasks on this computer), **Account** and **Usage**; then what it shows, its usage settings if it has any, and custom folders. Only services found on this computer, or turned on, are listed. |
+| **Module Library** | Browse services found on this computer and those you can add. Click ⓘ to see what a service shows in HerdrPulse (and, for one that isn't installed, a link to get it), or use the round button to turn it on or off. |
 | **Collaboration** | Pairs like Claude calls Codex: the switch, and how Codex runs for Claude. |
 | **Remote** | Tasks on other machines: SSH hosts and, on Windows, WSL. |
 | **Appearance** | Theme, accent color, and the island’s material and size. |
 | **Position** | Choose Island or Free Move, the display, whether each display remembers its position, and whether the island appears in full-screen spaces. |
 | **Collapse & Expand** | When the island hides, how it opens, pop-up alerts, and how long ended tasks stay. |
-| **Layout** | Switch between **Collapsed Bar** and **Expanded Panel** to choose and arrange components or blocks. Pacer remembers the tab you last used. |
+| **Layout** | Switch between **Collapsed Bar** and **Expanded Panel** to choose and arrange components or blocks. HerdrPulse remembers the tab you last used. |
 | **Notifications** | Which events show on the bar or as system notifications, DeepSeek alerts, and for WorkBuddy the credits that count as low how many days before credits expire you're reminded, and how many days before a Codex banked reset expires. |
 | **General** | Open at Login, the Dock icon, language and **Hide Project Names** for screen sharing. |
 | **Help & Updates** | Updates, What's New and help. |
@@ -180,11 +180,11 @@ Changes apply right away. When an update is available, it shows in the sidebar a
 
 ## Privacy
 
-- Pacer has no account and sends no analytics.
+- HerdrPulse has no account and sends no analytics.
 - It reads the logs your agents already write and keeps only what the island shows: task titles, stages, timing and token counts. It never keeps your prompts or replies.
-- Sign-ins happen in Pacer's own window. Pacer never reads other apps' passwords or browser cookies.
-- **Hide Project Names** replaces task titles on screen and in notifications.
-- Codex for Claude's conversations are cleared when Claude's turn ends, unless you choose a later time or to keep them. Pacer keeps no history of the runs.
+- Sign-ins happen in HerdrPulse's own window. HerdrPulse never reads other apps' passwords or browser cookies.
+- **Hide Project Names** replaces task titles on screen and in notifications. On Mac it also hides the host, workspace, tab and terminal address in the Herdr list, including the last snapshot shown while disconnected.
+- Codex for Claude's conversations are cleared when Claude's turn ends, unless you choose a later time or to keep them. HerdrPulse keeps no history of the runs.
 
 ## Troubleshooting
 
@@ -192,15 +192,15 @@ Changes apply right away. When an update is available, it shows in the sidebar a
 - **Claude quota or the DeepSeek balance asks you to sign in.** The session has ended. Sign in again on the service's page.
 - **A ring keeps circling.** Start a new session of that agent after turning its ring on. Claude cloud Projects can't report estimates, so their ring circles until they finish.
 - **An SSH host is disconnected.** Check that you can connect with `ssh <host>` without typing a password, then click **Retry** on the **Remote** page.
-- **Settings says Claude's TPS is estimated.** Your own or your organization's telemetry settings already use the same Claude Code feature Pacer needs, so Pacer kept them as they are. Speeds are estimated but still update while a task runs. If those settings go away, Pacer switches back on its own.
-- **Speeds look high right after Pacer starts.** The first reading can include earlier output. It settles within a moment.
-- **On Windows, tasks stop updating and Pacer asks you to reopen it.** Reopen Pacer. Please also [open an issue](https://github.com/RyanZhangNTU/codex-pacer/issues) and attach the newest file from `%LOCALAPPDATA%\CodexPacer\CrashLogs`. It holds no task content.
+- **Settings says Claude's TPS is estimated.** Your own or your organization's telemetry settings already use the same Claude Code feature HerdrPulse needs, so HerdrPulse kept them as they are. Speeds are estimated but still update while a task runs. If those settings go away, HerdrPulse switches back on its own.
+- **Speeds look high right after HerdrPulse starts.** The first reading can include earlier output. It settles within a moment.
+- **On Windows, tasks stop updating and HerdrPulse asks you to reopen it.** Reopen HerdrPulse. Please also [open an issue](https://github.com/RyanZhangNTU/codex-pacer/issues) and attach the newest file from `%LOCALAPPDATA%\CodexPacer\CrashLogs`. It holds no task content.
 - **Windows says the installer is unrecognized.** Choose **More info → Run anyway**. The installer isn't code signed yet.
-- **Something else.** [Open an issue](https://github.com/RyanZhangNTU/codex-pacer/issues) with your Pacer and system versions and the steps to reproduce. Hide private task titles and account details in screenshots.
+- **Something else.** [Open an issue](https://github.com/RyanZhangNTU/codex-pacer/issues) with your HerdrPulse and system versions and the steps to reproduce. Hide private task titles and account details in screenshots.
 
 ## Uninstall
 
-1. Turn off the Claude module and each **Progress Ring**, so Pacer removes what it added to your agents' settings.
+1. Turn off the Claude module and each **Progress Ring**, so HerdrPulse removes what it added to your agents' settings.
 2. Sign out of DeepSeek or remove the API key on the DeepSeek page.
-3. Turn off **Open at Login**, then quit Pacer.
-4. On a Mac, move Codex Pacer from Applications to the Trash. On Windows, uninstall it from **Apps** in Windows Settings.
+3. Turn off **Open at Login**, then quit HerdrPulse.
+4. On a Mac, move HerdrPulse from Applications to the Trash. On Windows, uninstall it from **Apps** in Windows Settings.

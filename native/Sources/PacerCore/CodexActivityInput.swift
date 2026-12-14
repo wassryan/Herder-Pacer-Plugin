@@ -5,6 +5,7 @@ import Foundation
 struct CodexActivityInput: Sendable {
     var logged: [SessionActivity] = []
     var streamed: [SessionActivity] = []
+    var durable: [SessionActivity] = []
     var delegatedRollouts: [SessionActivity] = []
     var streamedRequests: [PendingAttentionRequest] = []
     var loggedRequests: [PendingAttentionRequest] = []
@@ -13,11 +14,12 @@ struct CodexActivityInput: Sendable {
     var connected = false
     var endings: [String: SessionActivity] = [:]
 
-    var knownActivities: [SessionActivity] { logged + streamed + delegatedRollouts + Array(endings.values) }
+    var knownActivities: [SessionActivity] { logged + streamed + durable + delegatedRollouts + Array(endings.values) }
 
     func snapshot(inbox: CompletionInbox) -> HarnessActivity {
         let ready = Array(endings.values)
-        let live = ready.isEmpty ? streamed : ActivitySourceMerger.merge(logged: ready, streamed: streamed)
+        let remote = streamed + durable
+        let live = ready.isEmpty ? remote : ActivitySourceMerger.merge(logged: ready, streamed: remote)
         let activities = ActivitySourceMerger.merge(logged: logged + delegatedRollouts, streamed: live)
         return .init(activities: activities, requests: requests)
     }
