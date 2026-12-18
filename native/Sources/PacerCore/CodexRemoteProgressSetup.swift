@@ -112,8 +112,8 @@ public enum CodexRemoteProgressSetup {
     }
 
     static func resources() throws -> (installer: Data, reporter: Data) {
-        guard let installerURL = Bundle.module.url(forResource: "codex_remote_progress_setup", withExtension: "py"),
-              let reporterURL = Bundle.module.url(forResource: "codex_progress_mcp", withExtension: "py"),
+        guard let installerURL = L10n.sharedResourceBundle.url(forResource: "codex_remote_progress_setup", withExtension: "py"),
+              let reporterURL = L10n.sharedResourceBundle.url(forResource: "codex_progress_mcp", withExtension: "py"),
               let installer = try? Data(contentsOf: installerURL), !installer.isEmpty,
               let reporter = try? Data(contentsOf: reporterURL), !reporter.isEmpty else { throw ClaudeRemoteSetup.Failure.unavailableResources }
         return (installer, reporter)

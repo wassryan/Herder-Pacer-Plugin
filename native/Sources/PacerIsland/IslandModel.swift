@@ -1630,7 +1630,7 @@ final class IslandModel: ObservableObject {
         self.demoClock = demoClock
         self.demoArguments = demoArguments
         let directory = historyDirectory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("CodexPacerIsland/CurrentCycle", isDirectory: true)
+            .appendingPathComponent("HerdrPulse/CurrentCycle", isDirectory: true)
         quotaQueries = MacQuotaQueries(directory: directory, reads: claudeQuotaReads ?? ClaudeQuotaReadDependencies())
         localHistoryStores = Dictionary(uniqueKeysWithValues: HarnessRegistry.localHarnesses.compactMap { definition in
             let module = definition.descriptor

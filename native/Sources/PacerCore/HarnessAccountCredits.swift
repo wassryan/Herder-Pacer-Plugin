@@ -296,7 +296,7 @@ public struct HarnessAccountCreditsDefinition: Sendable {
     }
 
     public var summaryScript: String {
-        guard let url = Bundle.module.url(forResource: scriptResource, withExtension: "js"),
+        guard let url = L10n.sharedResourceBundle.url(forResource: scriptResource, withExtension: "js"),
               let script = try? String(contentsOf: url, encoding: .utf8) else {
             preconditionFailure("Missing account credits script " + scriptResource)
         }

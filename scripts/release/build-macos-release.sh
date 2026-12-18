@@ -70,7 +70,7 @@ trap 'hdiutil detach "$task_mount" >/dev/null 2>&1 || true' EXIT
 hdiutil attach -readonly -nobrowse -mountpoint "$task_mount" "$task_dmg" >/dev/null
 codesign --verify --strict "$task_mount/HerdrPulse.app"
 [[ "$(readlink "$task_mount/Applications")" == /Applications ]]
-cmp "$task_app/Contents/MacOS/CodexPacerIsland" "$task_mount/HerdrPulse.app/Contents/MacOS/CodexPacerIsland"
+cmp "$task_app/Contents/MacOS/HerdrPulse" "$task_mount/HerdrPulse.app/Contents/MacOS/HerdrPulse"
 hdiutil detach "$task_mount" >/dev/null
 trap - EXIT
 cp -X "$task_dmg" "$task_output/$task_name"

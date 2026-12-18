@@ -36,6 +36,10 @@ public enum WhatsNew {
     /// Newest first. Add a version's highlights while preparing its release;
     /// both Localizable.strings catalogs need every key.
     public static let releases = [
+        Release(version: "4.10.1", items: [
+            Item(symbol: "app", titleKey: "whats_new.herdr_app", detailKey: "whats_new.herdr_app_detail"),
+            Item(symbol: "shippingbox", titleKey: "whats_new.herdr_resources", detailKey: "whats_new.herdr_resources_detail")
+        ]),
         Release(version: "4.10.0", items: [
             Item(symbol: "rectangle.topthird.inset.filled", titleKey: "whats_new.hide_island", detailKey: "whats_new.hide_island_detail",
                  control: .openCollapseExpand),

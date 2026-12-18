@@ -21,9 +21,10 @@ def main():
         parser.error(f"Output already exists: {output}")
     with (app / "Contents/Info.plist").open("rb") as source:
         info = plistlib.load(source)
-    if info.get("CFBundleIdentifier") != "com.codexpacer.app":
+    if info.get("CFBundleIdentifier") != "com.wassryan.herdrpulse":
         parser.error("Expected the release HerdrPulse app bundle.")
     subprocess.run(["codesign", "--verify", "--strict", str(app)], check=True)
+    subprocess.run([str(app / "Contents/MacOS/HerdrPulse"), "--verify-resources"], check=True)
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="pacer-dmg-", dir="/private/tmp") as scratch:
         # Keep all generated assets and the Swift module cache outside iCloud.

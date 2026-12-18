@@ -27,13 +27,16 @@ struct UpdateSettingsView: View {
             }
             .padding(.vertical, 6)
             if let failure = updater.flow.failure { UpdateFailurePanel(updater: updater, failure: failure) }
-            CardToggle(title: L10n.text("updates.automatic"), isOn: $automaticallyChecks).disabled(!updater.enabled)
-                .help(L10n.text("updates.policy"))
+            if !updater.manualOnly {
+                CardToggle(title: L10n.text("updates.automatic"), isOn: $automaticallyChecks).disabled(!updater.enabled)
+                    .help(L10n.text("updates.policy"))
+            }
         }
     }
 
     private var idleText: String? {
         if let release = updater.flow.available { return L10n.text("main.update.available", release.version) }
+        if updater.manualOnly { return L10n.text("updates.manual") }
         if !updater.enabled { return L10n.text("updates.demo_disabled") }
         return updater.lastChecked.map { L10n.text("updates.last_check", L10n.date($0)) }
     }
@@ -169,7 +172,7 @@ private struct UpdateActions: View {
                 Button(L10n.text("main.update.install")) { updater.installUpdate() }
                     .buttonStyle(.mainProminent).disabled(updater.enabled && !updater.canCheck)
             } else if showsCheck {
-                Button(L10n.text("updates.check")) { updater.checkForUpdates() }
+                Button(L10n.text(updater.manualOnly ? "updates.releases" : "updates.check")) { updater.checkForUpdates() }
                     .buttonStyle(.main).disabled(!updater.canCheck || updater.flow.isBusy)
             }
         }

@@ -419,6 +419,12 @@
 "updates.automatic" = "自动检查更新";
 "updates.available" = "发现新版本 %@，可在更新窗口中安装。";
 "updates.cancelled" = "已取消更新。";
+"updates.manual" = "请从 GitHub 下载新版 HerdrPulse。";
+"updates.releases" = "查看最新版本";
+"whats_new.herdr_app" = "HerdrPulse 独立运行";
+"whats_new.herdr_app_detail" = "使用新图标和独立的设置目录，首次启动时从旧版复制常用设置。";
+"whats_new.herdr_resources" = "修复安装后闪退";
+"whats_new.herdr_resources_detail" = "从应用内加载脚本和图标，清理临时编译目录后也能正常启动。";
 "updates.check" = "检查更新…";
 "updates.checking" = "正在检查更新…";
 "updates.demo_disabled" = "演示模式不检查更新。";

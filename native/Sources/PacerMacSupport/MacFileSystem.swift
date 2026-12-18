@@ -120,7 +120,7 @@ extension CompletionDismissalStore {
     public init(fileURL: URL) { self.init(fileURL: fileURL, files: MacFileSystem()) }
     public static var applicationDefault: Self {
         let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("CodexPacerIsland", isDirectory: true)
+            .appendingPathComponent("HerdrPulse", isDirectory: true)
         return Self(fileURL: directory.appendingPathComponent("completion-dismissals-v1.json"))
     }
 }

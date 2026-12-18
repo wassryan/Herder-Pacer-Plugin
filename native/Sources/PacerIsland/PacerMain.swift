@@ -5,7 +5,7 @@ import SwiftUI
 import PacerCore
 import UserNotifications
 
-private let showExistingIsland = Notification.Name("com.codexpacer.island.showExistingInstance")
+private let showExistingIsland = Notification.Name("com.wassryan.herdrpulse.showExistingInstance")
 
 @main
 enum PacerMain {
@@ -32,6 +32,16 @@ enum PacerMain {
                     }
                 }
             } catch { }
+            return
+        }
+        if arguments.contains("--verify-resources") {
+            // 构建和安装检查必须实际读取脚本，且不能意外使用开发机的编译缓存。
+            let bundle = L10n.sharedResourceBundle
+            guard let resources = Bundle.main.resourceURL,
+                  bundle.bundleURL.deletingLastPathComponent().standardizedFileURL.path == resources.standardizedFileURL.path,
+                  (try? CodexRemoteProgressSetup.digest(enabled: true)) != nil,
+                  bundle.url(forResource: "claude_hook", withExtension: "py") != nil,
+                  ProviderIcon.resource(for: .codex) != nil else { exit(1) }
             return
         }
         L10n.configureResources(bundle: MacResources.bundle)
@@ -70,7 +80,7 @@ enum PacerMain {
         }
         let defaults = UserDefaults.standard
         let appData = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("CodexPacerIsland", isDirectory: true)
+            .appendingPathComponent("HerdrPulse", isDirectory: true)
         let cloudProjectsDefault = ClaudeCloudProjectsPreference.initialValue(
             releaseDefaults: defaults.persistentDomain(forName: ClaudeCloudProjectsPreference.releaseDomain) ?? [:],
             previewDefaults: defaults.persistentDomain(forName: ClaudeCloudProjectsPreference.previewDomain) ?? [:],
@@ -95,6 +105,9 @@ enum PacerMain {
             return
         }
         let domain = Bundle.main.bundleIdentifier ?? ProcessInfo.processInfo.processName
+        if domain == ClaudeCloudProjectsPreference.releaseDomain && !arguments.contains("--demo") {
+            HerdrPulseMigration.run(defaults: defaults, directory: appData)
+        }
         let key = IslandModel.showsClaudeCloudProjectsKey
         if let cloudProjectsDefault, defaults.persistentDomain(forName: domain)?[key] == nil {
             defaults.set(cloudProjectsDefault, forKey: key)
@@ -322,7 +335,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         let settingsItem = NSMenuItem(title: L10n.text("common.settings_menu"), action: #selector(showSettings), keyEquivalent: ",")
         settingsItem.target = self
         applicationMenu.addItem(settingsItem)
-        let updateItem = NSMenuItem(title: L10n.text("updates.check"), action: #selector(checkForUpdates), keyEquivalent: "")
+        let updateItem = NSMenuItem(title: L10n.text(updater.manualOnly ? "updates.releases" : "updates.check"), action: #selector(checkForUpdates), keyEquivalent: "")
         updateItem.target = self
         applicationMenu.addItem(updateItem)
         if model.isDemo {
@@ -381,7 +394,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
 
     /// The result shows on the Help & Updates page, so the check opens it.
     @objc private func checkForUpdates() {
-        showSettingsPane(.page(.about))
+        if !updater.manualOnly { showSettingsPane(.page(.about)) }
         updater.checkForUpdates()
     }
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {

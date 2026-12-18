@@ -4,7 +4,7 @@ import SwiftUI
 /// The newest update note in full, with the same highlights and switches as
 /// the once-per-update note, then every earlier one folded to a line.
 struct SettingsWhatsNewPane: View {
-    private static let releaseNotes = URL(string: "https://github.com/RyanZhangNTU/codex-pacer/releases")!
+    private static let releaseNotes = ProjectSupport.repository.appendingPathComponent("releases")
     @ObservedObject var launchAtLogin: LaunchAtLoginPreference
     /// Turns the window to the page a highlight introduces.
     let openPane: (SettingsDestination) -> Void

@@ -2,7 +2,7 @@
   "language": "en",
   "schemaVersion": 1,
   "sources": {
-    "native/Sources/PacerCore/Resources/en.lproj/Localizable.strings": "4c0ad7a917eb52e59fecf83eed3913f0aa301af73d7f09a6207e3bdef4a1dd7a",
+    "native/Sources/PacerCore/Resources/en.lproj/Localizable.strings": "1e9215bf4f71c8967bc076d5b7c7cc214db1cb681c832d06dc854240f1fd2c90",
     "windows/EngineSupport/Resources/Localization/en.json": "55d7fba29d63da9ceaddbf9c25bb0d6901977f510eab457de385d8ec6f69ac90"
   },
   "strings": {
@@ -1679,8 +1679,10 @@
     "updates.demo_disabled": "Updates are disabled in demo mode.",
     "updates.failed": "Update could not be completed:\n%@",
     "updates.last_check": "Last checked: %@",
+    "updates.manual": "Download HerdrPulse updates from GitHub.",
     "updates.no_update": "No installable update was found.",
     "updates.policy": "Check for updates daily. Choose to install an update to download it and relaunch the app.",
+    "updates.releases": "View Latest Release",
     "warning.budget": "DeepSeek budget",
     "warning.fiveHour": "5h quota low",
     "warning.label.codexHooks": "Codex",
@@ -1820,6 +1822,10 @@
     "whats_new.free_move_detail": "Choose Free Move in Settings \u2192 Position, then drag the status bar. Release near a screen edge to snap.",
     "whats_new.fresh_look": "A fresh look",
     "whats_new.fresh_look_detail": "New materials and finer animations.",
+    "whats_new.herdr_app": "HerdrPulse runs independently",
+    "whats_new.herdr_app_detail": "HerdrPulse has its own icon and settings. It copies common preferences from the previous version on first launch.",
+    "whats_new.herdr_resources": "Fixed a crash after installation",
+    "whats_new.herdr_resources_detail": "Scripts and icons now load from the app, even after temporary build files are removed.",
     "whats_new.hide_island": "Hide the island when idle",
     "whats_new.hide_island_detail": "Set Hide when collapsed to When idle, and the island tucks into a Mac\u2019s notch or shrinks to a thin line while nothing runs. The full bar comes back when a task needs you.",
     "whats_new.main_window": "A new main window",

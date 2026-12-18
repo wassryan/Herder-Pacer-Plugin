@@ -355,13 +355,18 @@ class WindowsReleaseTests(unittest.TestCase):
         image = b"MZ" + bytes(0x3A) + struct.pack("<I", 0x40) + b"PE\0\0" + struct.pack("<HHIIIHH", 0x14C, 1, 0, 0, 0, size, 0) + bytes(optional) + section
         return image + bytes(0x200 - len(image)) + tree
 
-    def test_windows_updates_share_the_mac_release_key_and_latest_release(self):
+    def test_windows_retains_its_signed_feed_and_herdrpulse_uses_manual_updates(self):
         source = (contract.ROOT / "windows/UpdateSupport/UpdateCatalog.cs").read_text(encoding="utf-8")
         info = plistlib.loads((contract.ROOT / "native/Info.plist").read_bytes())
         feed = re.search(r'ReleaseFeed = "([^"]+)"', source).group(1)
         key = re.search(r'Production \{ get; \} = new\(new Uri\(ReleaseFeed\), "([^"]+)", null\)', source).group(1)
-        self.assertEqual(key, info["SUPublicEDKey"])
-        self.assertEqual(feed, info["SUFeedURL"].replace("/appcast.xml", "/appcast-windows.xml"))
+        # Mac 版独立发布，Windows 仍校验原有的更新源和公钥。
+        self.assertEqual(key, "XdAbV7Q9i+LVC2U0mIPfBjI4WRRH0YEb9e3aUOkjHDE=")
+        self.assertEqual(feed, "https://github.com/RyanZhangNTU/codex-pacer/releases/latest/download/appcast-windows.xml")
+        self.assertNotIn("SUFeedURL", info)
+        self.assertNotIn("SUPublicEDKey", info)
+        self.assertEqual(info["CFBundleIdentifier"], "com.wassryan.herdrpulse")
+        self.assertEqual(info["CFBundleExecutable"], "HerdrPulse")
         self.assertEqual(json.loads((contract.ROOT / "scripts/release/windows-release.json").read_text())["schemaVersion"], 1)
 
     def test_release_feed_matches_the_windows_client_rules(self):

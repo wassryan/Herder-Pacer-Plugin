@@ -8,7 +8,7 @@ public enum DeepSeekWebScripts {
     public static let sessionFingerprintScript = resource("deepseek-session-fingerprint")
 
     private static func resource(_ name: String) -> String {
-        guard let url = Bundle.module.url(forResource: name, withExtension: "js"),
+        guard let url = L10n.sharedResourceBundle.url(forResource: name, withExtension: "js"),
               let script = try? String(contentsOf: url, encoding: .utf8) else {
             preconditionFailure("Missing bundled browser script: " + name)
         }

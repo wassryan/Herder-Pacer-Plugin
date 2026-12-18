@@ -160,7 +160,7 @@ public enum CodexHookStatus: Equatable, Sendable {
 public enum CodexHookProgram {
     /// `codex_hook.py`, the only implementation; Windows wraps it in the Claude hook bootstrap.
     public static var source: Data? {
-        Bundle.module.url(forResource: "codex_hook", withExtension: "py").flatMap { try? Data(contentsOf: $0) }
+        L10n.sharedResourceBundle.url(forResource: "codex_hook", withExtension: "py").flatMap { try? Data(contentsOf: $0) }
     }
     public static func script(home: URL) -> URL { home.appendingPathComponent("pacer/codex_hook.py") }
     public static func launcher(home: URL) -> URL { home.appendingPathComponent("pacer/bin/codex-hook") }

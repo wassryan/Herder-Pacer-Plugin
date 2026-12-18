@@ -58,7 +58,13 @@ public enum L10n {
     public static let language = LanguagePreference.load().resolved()
     public static var locale: Locale { language.locale }
 
-    public static let sharedResourceBundle: Bundle = Bundle.module
+    // SwiftPM 的默认查找路径不包含 macOS 应用的 Contents/Resources。
+    // 先使用随应用安装的资源，命令行和测试仍走 SwiftPM。
+    public static let sharedResourceBundle: Bundle = {
+        if let url = Bundle.main.url(forResource: "CodexPacerIsland_PacerCore", withExtension: "bundle"),
+           let bundle = Bundle(url: url) { return bundle }
+        return Bundle.module
+    }()
     private final class Snapshot: @unchecked Sendable {
         let bundle: Bundle
         let catalog: BundleLocalizationCatalog

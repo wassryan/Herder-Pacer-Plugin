@@ -82,7 +82,7 @@ public actor ClaudeRemoteSetup {
                 commandBuilder: (@Sendable (RemoteActivityTarget, String) throws -> [String])? = nil) {
         self.executable = executable
         self.installationDirectory = installationDirectory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("CodexPacerIsland", isDirectory: true)
+            .appendingPathComponent("HerdrPulse", isDirectory: true)
         self.timeout = timeout.isFinite ? min(15, max(0.05, timeout)) : 15
         self.makeOperation = makeOperation
         self.validDestination = validDestination
@@ -191,7 +191,7 @@ public actor ClaudeRemoteSetup {
     }
 
     private static let runner = ClaudeCodexDelegation.runnerScript()
-    private static let skillTemplate = Bundle.module.url(forResource: "claude_codex_skill", withExtension: "md")
+    private static let skillTemplate = L10n.sharedResourceBundle.url(forResource: "claude_codex_skill", withExtension: "md")
         .flatMap { try? Data(contentsOf: $0) }
 
     private static let delegationResourceDigest: Data? = {
@@ -245,8 +245,8 @@ public actor ClaudeRemoteSetup {
     }
 
     static func resources() throws -> (installer: Data, hook: Data) {
-        guard let installerURL = Bundle.module.url(forResource: "claude_remote_setup", withExtension: "py"),
-              let hookURL = Bundle.module.url(forResource: "claude_hook", withExtension: "py"),
+        guard let installerURL = L10n.sharedResourceBundle.url(forResource: "claude_remote_setup", withExtension: "py"),
+              let hookURL = L10n.sharedResourceBundle.url(forResource: "claude_hook", withExtension: "py"),
               let installer = try? Data(contentsOf: installerURL), !installer.isEmpty,
               let hook = try? Data(contentsOf: hookURL), !hook.isEmpty else { throw Failure.unavailableResources }
         return (installer, hook)

@@ -170,6 +170,7 @@ final class AppUpdater: NSObject, ObservableObject, SPUUpdaterDelegate, SPUUserD
     @Published private(set) var automaticallyChecks = false
     @Published private(set) var lastChecked: Date?
     let enabled: Bool
+    let manualOnly: Bool
     private var updater: SPUUpdater!
     private var started = false
     private var cancelDownload: (() -> Void)?
@@ -180,6 +181,10 @@ final class AppUpdater: NSObject, ObservableObject, SPUUpdaterDelegate, SPUUserD
     private static let currentBuild = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
 
     init(enabled: Bool = true, defaults: UserDefaults = .standard) {
+        // 当前发行版只提供 GitHub 下载，不能用上游的密钥或残留更新记录启动 Sparkle。
+        let hasFeed = Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil
+        manualOnly = enabled && !hasFeed
+        let enabled = enabled && hasFeed
         self.enabled = enabled
         self.defaults = defaults
         let stored = defaults.data(forKey: Self.pendingKey).flatMap { try? JSONDecoder().decode(UpdateFlow.Release.self, from: $0) }
@@ -189,6 +194,10 @@ final class AppUpdater: NSObject, ObservableObject, SPUUpdaterDelegate, SPUUserD
         super.init()
         // After the update relaunches, the version it was waiting for is this one.
         if enabled, pending == nil { defaults.removeObject(forKey: Self.pendingKey) }
+        if manualOnly {
+            canCheck = true
+            return
+        }
         guard enabled else {
             if let version = UserDefaults.standard.string(forKey: "demoUpdate") {
                 flow = UpdateFlow(available: .init(version: version, build: "0"))
@@ -217,7 +226,10 @@ final class AppUpdater: NSObject, ObservableObject, SPUUpdaterDelegate, SPUUserD
         updater.automaticallyChecksForUpdates = value
     }
 
-    @objc func checkForUpdates(_ sender: Any? = nil) { run(.check) }
+    @objc func checkForUpdates(_ sender: Any? = nil) {
+        if manualOnly { NSWorkspace.shared.open(ProjectSupport.latestRelease) }
+        else { run(.check) }
+    }
 
     /// Download, verify, install and relaunch without another question.
     func installUpdate() { run(.install) }

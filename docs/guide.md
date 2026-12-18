@@ -176,7 +176,7 @@ Click the gear in the expanded island to open the main window.
 | **General** | Open at Login, the Dock icon, language and **Hide Project Names** for screen sharing. |
 | **Help & Updates** | Updates, What's New and help. |
 
-Changes apply right away. When an update is available, it shows in the sidebar and on Overview; **Update and Restart** installs it.
+Changes apply right away. On Mac, choose **View Latest Release** to download updates from [HerdrPulse on GitHub](https://github.com/wassryan/Herder-Pacer-Plugin/releases/latest). Windows still uses **Update and Restart**.
 
 ## Privacy
 
