@@ -1,7 +1,7 @@
 import Foundation
 
 extension ClaudeRemoteSetup {
-    static let delegationLedgerScript = Bundle.module.url(forResource: "claude_delegation_ledger", withExtension: "py")
+    static let delegationLedgerScript = L10n.sharedResourceBundle.url(forResource: "claude_delegation_ledger", withExtension: "py")
         .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
 
     /// A receipt acknowledges the marker. The reader publishes the runner's ending.
@@ -11,7 +11,7 @@ extension ClaudeRemoteSetup {
               runID.utf8.count == 64, runID.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) })
         else { throw Failure.invalidTarget }
         guard let ledger = Self.delegationLedgerScript,
-              let url = Bundle.module.url(forResource: "claude_delegation_stop", withExtension: "py"),
+              let url = L10n.sharedResourceBundle.url(forResource: "claude_delegation_stop", withExtension: "py"),
               let stop = try? String(contentsOf: url, encoding: .utf8) else { throw Failure.unavailableResources }
         let program = Data((ledger + "\n" + stop).utf8).base64EncodedString()
         let payload = try JSONEncoder().encode([session, runID]).base64EncodedString()

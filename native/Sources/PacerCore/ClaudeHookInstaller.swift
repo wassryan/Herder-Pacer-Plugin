@@ -422,7 +422,7 @@ public struct ClaudeHookInstaller {
             try storage.replace(script, with: helperScript, permissions: 0o700)
             return
         }
-        guard let resource = Bundle.module.url(forResource: "claude_hook", withExtension: "py") else { throw Failure.invalidSettings }
+        guard let resource = L10n.sharedResourceBundle.url(forResource: "claude_hook", withExtension: "py") else { throw Failure.invalidSettings }
         let script = home.appendingPathComponent("pacer/hook.py"); try safe(script)
         let scriptData = try Data(contentsOf: resource); try storage.replace(script, with: scriptData, permissions: 0o700)
     }
@@ -432,7 +432,7 @@ public struct ClaudeHookInstaller {
             guard (try? safe(script)) != nil, let installed = try? storage.read(script) else { return false }
             return helperScript != installed
         }
-        guard let resource = Bundle.module.url(forResource: "claude_hook", withExtension: "py"),
+        guard let resource = L10n.sharedResourceBundle.url(forResource: "claude_hook", withExtension: "py"),
               (try? safe(script)) != nil, let installed = try? storage.read(script) else { return false }
         return (try? Data(contentsOf: resource)) != installed
     }

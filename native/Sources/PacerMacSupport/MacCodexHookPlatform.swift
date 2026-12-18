@@ -7,7 +7,7 @@ import PacerCore
 public struct MacCodexHookPlatform: CodexHookPlatform {
     package typealias ExecutableSelectionObserver = @Sendable (CodexHookTarget, URL?) -> Void
 
-    private static let log = Logger(subsystem: "com.codexpacer.app", category: "CodexHooks")
+    private static let log = Logger(subsystem: "com.wassryan.herdrpulse", category: "CodexHooks")
     private static let maximumInputBytes = 4 * 1024 * 1024
     private let fileSystem = MacFileSystem()
     private let didSelectExecutable: ExecutableSelectionObserver?

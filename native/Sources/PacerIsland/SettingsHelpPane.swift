@@ -8,7 +8,7 @@ import SwiftUI
 /// Codex. Each picture is the real components with sample data, so Help stays
 /// accurate as the UI changes; troubleshooting lives in the user guide.
 struct SettingsHelpPane: View {
-    private static let repository = "https://github.com/RyanZhangNTU/codex-pacer"
+    private static let repository = ProjectSupport.repository.absoluteString
     var onShowWelcome: (() -> Void)?
     /// Turns the window to another page, such as a step's settings.
     var openPane: ((SettingsDestination) -> Void)?

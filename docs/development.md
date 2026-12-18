@@ -6,8 +6,8 @@ This is the developer reference for the Mac app and the shared Swift Core. It re
 
 - Use Xcode 26 or newer; the app's minimum is macOS 14.
 - `make test TEST_FILTER='SuiteName|OtherSuite'` while developing, `make test` for the full suite, and `make build` when you need an app for UI checks. Sources and outputs are copied to `/private/tmp`; dependencies resolve from `Package.resolved` into a reusable per-user cache. Which checks a change needs is set by the [validation scope](releasing.md#validation-scope).
-- `make build` prints the app path. Development builds are ad hoc signed. Quit any running copy of HerdrPulse or Codex Pacer first. They share the single-instance lock in `~/Library/Application Support/CodexPacerIsland`.
-- `native/Info.plist` is the version source. Open `HerdrPulse.app` at the path printed by the build. The executable stays `CodexPacerIsland`, the bundle identifier stays `com.codexpacer.app` and existing settings and history are reused. The Codex hook plugin still appears as **Codex Pacer** in Codex.
+- `make build` prints the app path. Development builds are ad hoc signed. Quit any running copy of HerdrPulse before testing a new build. Its lock is in `~/Library/Application Support/HerdrPulse`.
+- `native/Info.plist` is the version source. Open `HerdrPulse.app` at the path printed by the build. The packaged executable is `HerdrPulse` and the identifier is `com.wassryan.herdrpulse`. Run `HerdrPulse.app/Contents/MacOS/HerdrPulse --verify-resources` to check the installed copy without starting monitors. The build and packaging scripts run this probe. The Codex hook plugin still appears as **Codex Pacer** in Codex.
 
 ### Launch arguments
 
@@ -640,7 +640,7 @@ For the Windows host, see [Task alerts](windows-shell.md#task-alerts).
 
 ## Persistence
 
-- The production bundle identifier is `com.codexpacer.app`, and `~/Library/Application Support/CodexPacerIsland` stays the cache and lock location. A one-time allowlist migration copied unset preferences from the native preview; existing production choices win. Keep these, `SUFeedURL` and `SUPublicEDKey` stable ([automatic updates](automatic-updates.md)).
+- Since 4.10.1 HerdrPulse stores preferences under `com.wassryan.herdrpulse`. The first launch copies selected preferences from `com.codexpacer.app`, plus `CurrentCycle` and `completion-dismissals-v1.json` from the old CodexPacerIsland directory. Existing data wins. The source, legacy lock, credentials and pending updates are left alone. See [automatic updates](automatic-updates.md).
 - Running tasks, completed cards and unread reminders live in memory; startup history never replays old alerts.
 - Successful verified opens persist up to 512 acknowledgment hashes in an atomic, owner-only file, so a dismissed ending stays dismissed after relaunch. Hashes distinguish provider, local home, configured host home, session, explicit turn and ending state (legacy turns without an ID add normalized times). No path, account or task text is stored; corrupt or unsupported files are ignored.
 - Quota history follows [Quota display and history](#quota-display-and-history); DeepSeek history and its salt follow [Balance, history and budgets](#balance-history-and-budgets).

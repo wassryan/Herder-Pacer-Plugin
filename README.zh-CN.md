@@ -16,14 +16,14 @@ HerdrPulse 替你盯着每个任务的进度，你不再分心，效率自然更
 </picture>
 </p>
 
-HerdrPulse 基于 [Codex Pacer](https://github.com/RyanZhangNTU/codex-pacer) 开发。下方下载链接指向上游发行版。要在 Mac 上运行本仓库的版本，请参阅[本地构建说明](docs/development.md#build-run-and-demo)。
+HerdrPulse 基于 [Codex Pacer](https://github.com/RyanZhangNTU/codex-pacer) 开发。Mac 版支持 Apple 芯片，也可以[从源码构建](docs/development.md#build-run-and-demo)。Windows 按钮指向上游 Codex Pacer。
 
-<a href="https://github.com/RyanZhangNTU/codex-pacer/releases/latest"><img src="docs/assets/download-mac.zh-CN.png" height="56" alt="免费下载 macOS 版"></a>
+<a href="https://github.com/wassryan/Herder-Pacer-Plugin/releases/latest"><img src="docs/assets/download-mac.zh-CN.png" height="56" alt="免费下载 macOS 版"></a>
 &nbsp;
 <a href="https://github.com/RyanZhangNTU/codex-pacer/releases/latest"><img src="docs/assets/download-windows.zh-CN.png" height="56" alt="免费下载 Windows 版"></a>
 
-[![最新版本](https://raw.githubusercontent.com/RyanZhangNTU/codex-pacer/badges/release.svg)](https://github.com/RyanZhangNTU/codex-pacer/releases/latest)
-[![下载量](https://raw.githubusercontent.com/RyanZhangNTU/codex-pacer/badges/downloads.svg)](https://github.com/RyanZhangNTU/codex-pacer/releases)
+[HerdrPulse Releases](https://github.com/wassryan/Herder-Pacer-Plugin/releases)
+
 ![macOS 14 及以上](docs/assets/badge-macos.svg)
 ![Windows 10 及以上](docs/assets/badge-windows.svg)
 [![MIT 许可证](docs/assets/badge-license.svg)](LICENSE)
@@ -147,18 +147,18 @@ Codex 和 Claude 一个圆环同时看 5 小时和每周额度，刻度告诉你
 <tr>
 <td width="50%" valign="top">
 
-<a href="https://github.com/RyanZhangNTU/codex-pacer/releases/latest"><img src="docs/assets/download-mac.zh-CN.png" height="48" alt="免费下载 macOS 版"></a>
+<a href="https://github.com/wassryan/Herder-Pacer-Plugin/releases/latest"><img src="docs/assets/download-mac.zh-CN.png" height="48" alt="免费下载 macOS 版"></a>
 
-本地构建后，打开构建结果中的 **HerdrPulse.app**。上游 DMG 中的应用名为 **Codex Pacer**。
+退出旧版，打开 DMG，将 **HerdrPulse.app** 拖入「应用程序」。首次启动会复制旧版常用设置，保留原有文件。
 
-<sub>macOS 14 及以上，Apple 芯片或 Intel。上游发行版已通过 Apple 公证。</sub>
+<sub>macOS 14 及以上，Apple 芯片。此版本采用本地签名，未经 Apple 公证。</sub>
 
 </td>
 <td width="50%" valign="top">
 
 <a href="https://github.com/RyanZhangNTU/codex-pacer/releases/latest"><img src="docs/assets/download-windows.zh-CN.png" height="48" alt="免费下载 Windows 版"></a>
 
-运行 `x64` 安装包，ARM 电脑用 `arm64`。无需管理员权限。
+上游 Codex Pacer 提供 Windows 版。运行 `x64` 安装包，ARM 电脑用 `arm64`。无需管理员权限。
 
 <sub>Windows 10 2004 及以上，x64 或 ARM64。</sub>
 
@@ -169,7 +169,7 @@ Codex 和 Claude 一个圆环同时看 5 小时和每周额度，刻度告诉你
 > [!NOTE]
 > Windows 安装包暂未做代码签名。如果出现 SmartScreen 提示，点**更多信息 → 仍要运行**。
 
-首次打开时，简短的引导会帮你选择摆放方式和要追踪的工具。应用内更新仍指向上游 Codex Pacer 发行版。要继续使用 HerdrPulse，请从本仓库构建新版本。需要已安装并登录 Codex、Claude Code、DeepSeek Harness、WorkBuddy 或 Antigravity 中的至少一个。液态玻璃需要 macOS 26 或 Windows 11 22H2。
+首次打开时，简短的引导会帮你选择摆放方式和要追踪的工具。Mac 版可在「查看最新版本」中打开 GitHub，手动下载更新。需要已安装并登录 Codex、Claude Code、DeepSeek Harness、WorkBuddy 或 Antigravity 中的至少一个。液态玻璃需要 macOS 26 或 Windows 11 22H2。
 
 <a id="community"></a>
 

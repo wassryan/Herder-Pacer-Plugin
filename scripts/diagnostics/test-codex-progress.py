@@ -373,7 +373,7 @@ class MacHost:
         self.app = workspace / "Codex Pacer QA.app"
         self.process = None
         others = [row for row in subprocess.run(["ps", "-axo", "args="], capture_output=True, text=True).stdout.splitlines()
-                  if "Contents/MacOS/CodexPacerIsland" in row and "--codex-progress-mcp" not in row]
+                  if "Contents/MacOS/HerdrPulse" in row and "--codex-progress-mcp" not in row]
         if others:
             raise RuntimeError("Quit Pacer before the macOS check; it allows one instance per user")
         shutil.copytree(source, self.app, symlinks=True)
@@ -383,7 +383,7 @@ class MacHost:
         info.pop("SUFeedURL", None)
         info_path.write_bytes(plistlib.dumps(info))
         subprocess.run(["codesign", "--force", "--sign", "-", str(self.app)], check=True, capture_output=True)
-        self.executable = self.app / "Contents/MacOS/CodexPacerIsland"
+        self.executable = self.app / "Contents/MacOS/HerdrPulse"
         self.helper = workspace / "pacer-ui"
         (workspace / "pacer-ui.swift").write_text(MAC_HELPER, encoding="utf-8")
         subprocess.run(["xcrun", "swiftc", "-O", "-o", str(self.helper), str(workspace / "pacer-ui.swift")],
@@ -705,7 +705,7 @@ def main():
     parser.add_argument("--engine", type=Path)
     parser.add_argument("--installer-fixture", action="store_true")
     parser.add_argument("--mac-reporter", type=Path)
-    parser.add_argument("--mac-app", type=Path, help="a built Codex Pacer.app; the check runs a disposable copy of it")
+    parser.add_argument("--mac-app", type=Path, help="a built HerdrPulse.app; the check runs a disposable copy of it")
     parser.add_argument("--screenshots", type=Path, help="with --mac-app, save island and Settings captures here")
     parser.add_argument("--terminal", choices=("done", "failed"), default="done")
     parser.add_argument("--client", choices=("cli", "app-server"), default="cli")

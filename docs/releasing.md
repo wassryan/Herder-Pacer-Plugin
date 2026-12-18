@@ -1,5 +1,9 @@
 # Release workflow
 
+## HerdrPulse Apple silicon packages
+
+The HerdrPulse 4.10.1 distribution is a standalone arm64 DMG. Use `make dmg` from the source revision for publication. Verify the mounted app and test a copy after moving the SwiftPM build directory away. Publish the DMG and checksum under `herdrpulse-VERSION-arm64` only after approval. The upstream `v*` workflow, Windows installers and Sparkle feeds below are separate from this manual channel.
+
 This is the canonical release procedure. Follow the four phases below, using only the applicable validation. [AGENTS.md](../AGENTS.md) points here; [automatic updates](automatic-updates.md) covers Sparkle, its signatures and signing-key handling.
 
 Use authorization already given for the current work. Implementation alone does not authorize a merge or public release; finish the reviewable work before asking for missing authorization. Documentation, test and tooling changes that do not change the shipped app need only affected checks, with no version bump, installer or binary release.

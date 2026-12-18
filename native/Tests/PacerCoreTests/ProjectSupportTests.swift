@@ -11,7 +11,7 @@ final class ProjectSupportTests: XCTestCase {
         XCTAssertEqual(ProjectSupport.star.host, "github.com")
         XCTAssertEqual(ProjectSupport.star.path, "/login")
         XCTAssertEqual(try query(ProjectSupport.star)["return_to"], ProjectSupport.repository.path)
-        XCTAssertEqual(ProjectSupport.repository.absoluteString, "https://github.com/RyanZhangNTU/codex-pacer")
+        XCTAssertEqual(ProjectSupport.repository.absoluteString, "https://github.com/wassryan/Herder-Pacer-Plugin")
     }
 
     func testFeedbackOpensTheMatchingIssueForm() throws {

@@ -403,12 +403,12 @@ struct ClaudeUrgency {
 enum ClaudeActivityProbe {
     static let sshScript: String = {
         guard let ledger = ClaudeRemoteSetup.delegationLedgerScript,
-              let url = Bundle.module.url(forResource: "claude_delegation_activity", withExtension: "py"),
+              let url = L10n.sharedResourceBundle.url(forResource: "claude_delegation_activity", withExtension: "py"),
               let observer = try? String(contentsOf: url, encoding: .utf8) else { return script }
         return [SessionLogProbe.projection, RequestLogProbe.library, ledger, observer, script].joined(separator: "\n")
     }()
     // A base64 copy of the combined program can exceed Linux's 128 KiB
     // per-argument limit when /bin/sh opens the SSH command.
     static let sshCommand = "python3 -u -c '" + sshScript.replacingOccurrences(of: "'", with: "'\\''") + "'"
-    static var script: String { (try? String(contentsOf: Bundle.module.url(forResource: "claude_activity", withExtension: "py")!, encoding: .utf8)) ?? "" }
+    static var script: String { (try? String(contentsOf: L10n.sharedResourceBundle.url(forResource: "claude_activity", withExtension: "py")!, encoding: .utf8)) ?? "" }
 }

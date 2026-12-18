@@ -65,7 +65,7 @@ public enum DeepSeekProgressSetup {
             let installed = try storage.exists(script) ? storage.read(script) : nil
             if checkOnly { return nil }
             if enabled {
-                guard let resource = Bundle.module.url(forResource: "deepseek-progress", withExtension: "mjs") else { return try refuse(.failed) }
+                guard let resource = L10n.sharedResourceBundle.url(forResource: "deepseek-progress", withExtension: "mjs") else { return try refuse(.failed) }
                 let program = try Data(contentsOf: resource)
                 if installed != program {
                     // A reporter from an earlier Pacer is replaced; any other file is left alone.

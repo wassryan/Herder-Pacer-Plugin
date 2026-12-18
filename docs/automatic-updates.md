@@ -1,5 +1,9 @@
 # Automatic updates
 
+## HerdrPulse on macOS
+
+HerdrPulse 4.10.1 uses manual downloads from [GitHub Releases](https://github.com/wassryan/Herder-Pacer-Plugin/releases/latest). Its Info.plist has no Sparkle feed or upstream public key. The updater does not start Sparkle. Never reuse upstream signing credentials. The Sparkle procedures below describe the upstream distribution.
+
 Pacer uses Sparkle 2.10.0, pinned in `native/Package.swift` and `native/Package.resolved`. The framework is embedded in `Contents/Frameworks`, with its helper tools signed before the application. The minimum OS remains macOS 14.
 
 The default is one background check per day, followed by user-confirmed download and installation. Settings can disable automatic checks without disabling the manual action. Sparkle owns scheduling and the installation/relaunch flow. Pacer retains its normal shutdown path so activity collectors stop and the single-instance lock is released before relaunch.

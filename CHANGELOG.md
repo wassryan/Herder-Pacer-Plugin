@@ -1,5 +1,11 @@
 # Changelog
 
+## HerdrPulse 4.10.1
+
+- Fixed a launch crash after installation. Scripts and icons load from the app even after temporary build files are removed.
+- HerdrPulse now has its own app identifier, icon, data folder and single-instance lock. On first launch it copies common preferences, current-cycle quota history and read receipts, leaving the originals intact.
+- Mac updates are available manually from HerdrPulse on GitHub. The app no longer checks the upstream Codex Pacer feed.
+
 ## 4.10.0
 
 - Mac and Windows: **Hide when collapsed**, in **Settings → Collapse & Expand**. With the island at the top center or against a screen edge, it tucks into a Mac’s notch or shrinks to a thin line. **When idle** keeps the bar while a task runs or a result is unread; **Always** hides it even then. The full bar comes back while a task needs your approval or reply. Rest the pointer on the line to open the panel, or click it if you use **On click**.

@@ -8,7 +8,6 @@ import SwiftUI
 /// Release Notes has the full list.
 struct WhatsNewView: View {
     static let width: CGFloat = 480
-    private static let repository = "https://github.com/RyanZhangNTU/codex-pacer"
 
     let version: String
     let releases: [WhatsNew.Release]
@@ -96,7 +95,7 @@ struct WhatsNewView: View {
                     .keyboardShortcut(.defaultAction)
             }
             Button {
-                if let url = URL(string: Self.repository + "/releases/tag/v" + version) { NSWorkspace.shared.open(url) }
+                NSWorkspace.shared.open(ProjectSupport.repository.appendingPathComponent("releases"))
             } label: {
                 HStack(spacing: 3) {
                     Text(L10n.text("whats_new.release_notes"))

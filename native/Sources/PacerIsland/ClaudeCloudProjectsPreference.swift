@@ -1,7 +1,7 @@
 import Foundation
 
 enum ClaudeCloudProjectsPreference {
-    static let releaseDomain = "com.codexpacer.app"
+    static let releaseDomain = "com.wassryan.herdrpulse"
     static let previewDomain = "com.codexpacer.island.preview"
 
     static func initialValue(releaseDefaults: [String: Any], previewDefaults: [String: Any],

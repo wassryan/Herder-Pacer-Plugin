@@ -176,7 +176,7 @@ SSH 主机上的 Codex 任务（以及 Windows 上 WSL 里的 Codex 任务）也
 | **通用** | 登录时打开、程序坞图标、语言，以及共享屏幕时用的“隐藏项目名称”。 |
 | **帮助与更新** | 更新、更新内容和帮助。 |
 
-修改即时生效。有新版本时，侧边栏和概览会提示，点“更新并重启”即可安装。
+修改即时生效。Mac 版点“查看最新版本”打开 [HerdrPulse 发布页](https://github.com/wassryan/Herder-Pacer-Plugin/releases/latest)，手动下载更新。Windows 版仍通过“更新并重启”安装。
 
 ## 隐私
 

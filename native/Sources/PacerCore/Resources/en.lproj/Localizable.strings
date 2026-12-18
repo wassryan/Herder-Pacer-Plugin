@@ -419,6 +419,12 @@
 "updates.automatic" = "Automatically Check for Updates";
 "updates.available" = "Version %@ is available to install in the update window.";
 "updates.cancelled" = "Update cancelled.";
+"updates.manual" = "Download HerdrPulse updates from GitHub.";
+"updates.releases" = "View Latest Release";
+"whats_new.herdr_app" = "HerdrPulse runs independently";
+"whats_new.herdr_app_detail" = "HerdrPulse has its own icon and settings. It copies common preferences from the previous version on first launch.";
+"whats_new.herdr_resources" = "Fixed a crash after installation";
+"whats_new.herdr_resources_detail" = "Scripts and icons now load from the app, even after temporary build files are removed.";
 "updates.check" = "Check for Updates…";
 "updates.checking" = "Checking for updates…";
 "updates.demo_disabled" = "Updates are disabled in demo mode.";
